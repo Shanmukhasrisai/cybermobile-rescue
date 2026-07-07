@@ -11,7 +11,7 @@ interface Props {
   compact?: boolean;
 }
 
-const MENTION_RE = /@([A-Za-z0-9_.\-]+)/g;
+const MENTION_RE = /@([A-Za-z0-9_.-]+)/g;
 
 /**
  * Reusable comment thread for either the whole assessment or a specific finding.
