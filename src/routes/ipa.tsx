@@ -135,6 +135,9 @@ function IpaAnalysisPage() {
             <Link to="/ipa" className="text-foreground font-medium">
               IPA Analysis
             </Link>
+            <Link to="/dynamic" className="hover:text-foreground">
+              Dynamic
+            </Link>
           </nav>
         </div>
       </header>
