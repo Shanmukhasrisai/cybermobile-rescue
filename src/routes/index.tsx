@@ -249,6 +249,9 @@ function Dashboard() {
             <a href="#cve" className="hover:text-foreground">
               CVE Database
             </a>
+            <Link to="/assessments" className="hover:text-foreground">
+              Assessments
+            </Link>
           </nav>
         </div>
       </header>
