@@ -121,6 +121,9 @@ function ApkAnalysisPage() {
             <Link to="/apk" className="text-foreground font-medium">
               APK Analysis
             </Link>
+            <Link to="/ipa" className="hover:text-foreground">
+              IPA Analysis
+            </Link>
           </nav>
         </div>
       </header>

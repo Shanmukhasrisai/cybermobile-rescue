@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IpaRouteImport } from './routes/ipa'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as ApkRouteImport } from './routes/apk'
 import { Route as IndexRouteImport } from './routes/index'
@@ -16,6 +17,11 @@ import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index
 import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
 import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$id.report'
 
+const IpaRoute = IpaRouteImport.update({
+  id: '/ipa',
+  path: '/ipa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentsRoute = AssessmentsRouteImport.update({
   id: '/assessments',
   path: '/assessments',
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
+  '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments': typeof AssessmentsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
     | '/'
     | '/apk'
     | '/assessments'
+    | '/ipa'
     | '/assessments/$id'
     | '/assessments/'
     | '/assessments/$id/report'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/apk'
+    | '/ipa'
     | '/assessments/$id'
     | '/assessments'
     | '/assessments/$id/report'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
     | '/'
     | '/apk'
     | '/assessments'
+    | '/ipa'
     | '/assessments/$id'
     | '/assessments/'
     | '/assessments/$id/report'
@@ -101,10 +113,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApkRoute: typeof ApkRoute
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
+  IpaRoute: typeof IpaRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/ipa': {
+      id: '/ipa'
+      path: '/ipa'
+      fullPath: '/ipa'
+      preLoaderRoute: typeof IpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assessments': {
       id: '/assessments'
       path: '/assessments'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
+  IpaRoute: IpaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
