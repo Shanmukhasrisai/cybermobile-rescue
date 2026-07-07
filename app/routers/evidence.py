@@ -12,6 +12,9 @@ from ..security import mime_allowed, safe_filename, sha256_stream
 
 router = APIRouter()
 
+_UPLOAD_FILE = File(...)
+_FINDING_FORM = Form("")
+
 
 def _authorize(request: Request, assessment_id: str) -> dict:
     user = auth.require_user(request)
@@ -28,8 +31,8 @@ def _authorize(request: Request, assessment_id: str) -> dict:
 async def upload(
     request: Request,
     assessment_id: str,
-    file: UploadFile = File(...),
-    finding_id: str = Form(""),
+    file: UploadFile = _UPLOAD_FILE,
+    finding_id: str = _FINDING_FORM,
 ) -> RedirectResponse:
     user = _authorize(request, assessment_id)
     if user["role"] == "viewer":
@@ -39,9 +42,8 @@ async def upload(
     if not mime_allowed(mime):
         raise HTTPException(415, f"MIME type not allowed: {mime}")
 
-    tmp = tempfile.NamedTemporaryFile(delete=False, dir=str(settings.evidence_dir))
-    tmp_path = Path(tmp.name)
-    try:
+    with tempfile.NamedTemporaryFile(delete=False, dir=str(settings.evidence_dir)) as tmp:
+        tmp_path = Path(tmp.name)
         size = 0
         while True:
             chunk = await file.read(1024 * 1024)
@@ -51,7 +53,7 @@ async def upload(
             if size > settings.max_upload_bytes:
                 raise HTTPException(413, "File too large")
             tmp.write(chunk)
-        tmp.close()
+    try:
 
         with tmp_path.open("rb") as fp:
             digest, _ = sha256_stream(fp)

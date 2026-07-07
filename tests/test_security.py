@@ -33,4 +33,4 @@ def test_mime_allowlist():
     assert mime_allowed("application/pdf")
     assert mime_allowed("application/vnd.android.package-archive")
     assert not mime_allowed("application/x-msdownload")
-    assert not mime_allowed("text/html; charset=utf-8") is False  # text/* allowed
+    assert mime_allowed("text/html; charset=utf-8")  # text/* allowed

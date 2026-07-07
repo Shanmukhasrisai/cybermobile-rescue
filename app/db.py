@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any
 
 import psycopg
 from psycopg.rows import dict_row
@@ -35,16 +36,14 @@ def conn() -> Iterator[psycopg.Connection[Any]]:
 @contextmanager
 def tx() -> Iterator[psycopg.Connection[Any]]:
     """Transactional connection — commits on success, rolls back on error."""
-    with get_pool().connection() as c:
-        with c.transaction():
-            yield c
+    with get_pool().connection() as c, c.transaction():
+        yield c
 
 
 def query(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    with conn() as c:
-        with c.cursor() as cur:
-            cur.execute(sql, params)
-            return list(cur.fetchall()) if cur.description else []
+    with conn() as c, c.cursor() as cur:
+        cur.execute(sql, params)
+        return list(cur.fetchall()) if cur.description else []
 
 
 def one(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -53,15 +52,13 @@ def one(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> dic
 
 
 def execute(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> None:
-    with tx() as c:
-        with c.cursor() as cur:
-            cur.execute(sql, params)
+    with tx() as c, c.cursor() as cur:
+        cur.execute(sql, params)
 
 
 def init_schema() -> None:
     from pathlib import Path
 
     schema = Path(__file__).parent.parent / "schema.sql"
-    with tx() as c:
-        with c.cursor() as cur:
-            cur.execute(schema.read_text())
+    with tx() as c, c.cursor() as cur:
+        cur.execute(schema.read_text())

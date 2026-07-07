@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from functools import wraps
-from typing import Any, Awaitable, Callable, Iterable
+from typing import Any
 
 from fastapi import HTTPException, Request
 from fastapi.responses import RedirectResponse
