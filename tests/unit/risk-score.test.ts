@@ -32,7 +32,9 @@ describe("computeRiskScore", () => {
     const findings = [mkFinding("HIGH"), mkFinding("MEDIUM"), mkFinding("LOW")];
     const expected = Math.min(
       100,
-      Math.round(((SEVERITY_WEIGHT.HIGH + SEVERITY_WEIGHT.MEDIUM + SEVERITY_WEIGHT.LOW) / 50) * 100),
+      Math.round(
+        ((SEVERITY_WEIGHT.HIGH + SEVERITY_WEIGHT.MEDIUM + SEVERITY_WEIGHT.LOW) / 50) * 100,
+      ),
     );
     expect(computeRiskScore(findings).score).toBe(expected);
   });

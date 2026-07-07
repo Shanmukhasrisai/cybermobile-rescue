@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  inferCategory,
-  validateFile,
-  formatBytes,
-  MAX_UPLOAD_BYTES,
-} from "@/lib/evidence/types";
+import { inferCategory, validateFile, formatBytes, MAX_UPLOAD_BYTES } from "@/lib/evidence/types";
 
 function mkFile(name: string, type: string, size: number): File {
   const blob = new Blob([new Uint8Array(size)], { type });

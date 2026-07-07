@@ -12,7 +12,6 @@ interface Props {
   compact?: boolean;
 }
 
-
 /**
  * Reusable comment thread for either the whole assessment or a specific finding.
  * Supports @mentions (resolved against the user directory), threaded replies,
@@ -265,4 +264,3 @@ function renderWithMentions(body: string) {
     ),
   );
 }
-

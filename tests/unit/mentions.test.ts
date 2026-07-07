@@ -3,10 +3,7 @@ import { extractMentionHandles, resolveMentionIds } from "@/lib/collab/mentions"
 
 describe("collab/mentions", () => {
   it("extracts unique handles in order of first occurrence", () => {
-    expect(extractMentionHandles("hey @alice and @bob and @alice again")).toEqual([
-      "alice",
-      "bob",
-    ]);
+    expect(extractMentionHandles("hey @alice and @bob and @alice again")).toEqual(["alice", "bob"]);
   });
 
   it("returns empty for text without mentions", () => {

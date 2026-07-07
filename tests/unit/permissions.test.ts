@@ -1,12 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  can,
-  hasAtLeast,
-  highestRole,
-  isAdmin,
-  isRole,
-  ownsOrAdmin,
-} from "@/lib/auth/permissions";
+import { can, hasAtLeast, highestRole, isAdmin, isRole, ownsOrAdmin } from "@/lib/auth/permissions";
 
 describe("permissions", () => {
   describe("isRole", () => {
