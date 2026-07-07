@@ -78,9 +78,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "CyberMobilePenTest — Mobile Security Audit Suite" },
-      { name: "description", content: "Enterprise mobile penetration testing dashboard: OWASP Mobile Top 10 checks, CVE correlation, API fuzzing, and compliance-ready reports." },
+      {
+        name: "description",
+        content:
+          "Enterprise mobile penetration testing dashboard: OWASP Mobile Top 10 checks, CVE correlation, API fuzzing, and compliance-ready reports.",
+      },
       { property: "og:title", content: "CyberMobilePenTest — Mobile Security Audit Suite" },
-      { property: "og:description", content: "Automated mobile app vulnerability scanning aligned to OWASP MASVS, GDPR, and PCI-DSS." },
+      {
+        property: "og:description",
+        content:
+          "Automated mobile app vulnerability scanning aligned to OWASP MASVS, GDPR, and PCI-DSS.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
