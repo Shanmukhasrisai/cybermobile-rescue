@@ -40,6 +40,7 @@ function ReportPage() {
   if (!assessment) throw notFound();
 
   const risk = computeRiskScore(assessment.findings);
+  const bundle = buildReport(assessment);
   const sevCounts = SEVERITIES.reduce<Record<Severity, number>>(
     (acc, s) => {
       acc[s] = assessment.findings.filter((f) => f.severity === s).length;
@@ -78,12 +79,24 @@ function ReportPage() {
                 downloadBlob(
                   `${assessment.name}-findings.csv`,
                   "text/csv",
-                  findingsToCsv(assessment),
+                  findingsToCsvDetailed(assessment),
                 )
               }
               className="rounded-md border border-border bg-background px-3 py-1.5 text-sm hover:bg-accent"
             >
               Download CSV
+            </button>
+            <button
+              onClick={() =>
+                downloadBlob(
+                  `${assessment.name}-report.html`,
+                  "text/html",
+                  toStandaloneHtml(bundle),
+                )
+              }
+              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm hover:bg-accent"
+            >
+              Download HTML
             </button>
             <button
               onClick={() => window.print()}
@@ -94,6 +107,7 @@ function ReportPage() {
           </div>
         </div>
       </div>
+
 
       <article className="report-page mx-auto max-w-5xl space-y-10 px-8 py-10 text-foreground">
         {/* Cover */}
