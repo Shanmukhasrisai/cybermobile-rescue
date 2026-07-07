@@ -108,14 +108,16 @@ export async function uploadEvidence(input: UploadInput): Promise<EvidenceFile> 
   const sha = await sha256Hex(input.file);
   input.onProgress?.(25);
 
-  // Duplicate detection — same owner + hash + assessment scope
-  const { data: existing } = await supabase
+  // Duplicate detection — same owner + hash within same assessment scope
+  let dupQ = supabase
     .from("evidence_files")
     .select("id")
     .eq("owner_id", input.ownerId)
-    .eq("sha256", sha)
-    .eq("assessment_id", input.assessmentId ?? null)
-    .maybeSingle();
+    .eq("sha256", sha);
+  dupQ = input.assessmentId
+    ? dupQ.eq("assessment_id", input.assessmentId)
+    : dupQ.is("assessment_id", null);
+  const { data: existing } = await dupQ.maybeSingle();
 
   // Version resolution: if parentId provided, bump highest version + 1
   let version = 1;
