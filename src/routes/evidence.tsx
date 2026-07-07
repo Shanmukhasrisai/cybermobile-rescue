@@ -214,9 +214,7 @@ function EvidencePage() {
         </div>
 
         {loading && <p className="p-4 text-xs text-muted-foreground">Loading…</p>}
-        {error && (
-          <p className="p-4 text-xs text-red-300">Failed to load: {error}</p>
-        )}
+        {error && <p className="p-4 text-xs text-red-300">Failed to load: {error}</p>}
         {!loading && items.length === 0 && (
           <p className="p-8 text-center text-sm text-muted-foreground">
             No evidence yet. Upload files above to get started.
@@ -281,9 +279,7 @@ function EvidencePage() {
                       ))}
                     </div>
                   )}
-                  {item.note && (
-                    <p className="text-xs italic text-muted-foreground">{item.note}</p>
-                  )}
+                  {item.note && <p className="text-xs italic text-muted-foreground">{item.note}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                   {item.mimeType.startsWith("image/") || item.mimeType === "application/pdf" ? (
@@ -310,14 +306,23 @@ function EvidencePage() {
                           : "border-input hover:bg-accent"
                     }`}
                   >
-                    {v === "checking" ? "…" : v === "ok" ? "Integrity ✓" : v === "bad" ? "Tampered!" : "Verify"}
+                    {v === "checking"
+                      ? "…"
+                      : v === "ok"
+                        ? "Integrity ✓"
+                        : v === "bad"
+                          ? "Tampered!"
+                          : "Verify"}
                   </button>
                   <button
                     onClick={() => {
                       const next = prompt("Tags (comma separated):", item.tags.join(","));
                       if (next !== null) {
                         void update(item.id, {
-                          tags: next.split(",").map((t) => t.trim()).filter(Boolean),
+                          tags: next
+                            .split(",")
+                            .map((t) => t.trim())
+                            .filter(Boolean),
                         });
                       }
                     }}

@@ -64,7 +64,12 @@ export function inferCategory(file: File): EvidenceCategory {
   if (name.endsWith(".pcap") || name.endsWith(".pcapng") || name.endsWith(".cap")) return "pcap";
   if (name.endsWith(".log") || name.endsWith(".txt") || name.endsWith(".json")) return "log";
   if (name.endsWith(".pdf")) return "report";
-  if (name.endsWith(".zip") || name.endsWith(".7z") || name.endsWith(".tar") || name.endsWith(".gz"))
+  if (
+    name.endsWith(".zip") ||
+    name.endsWith(".7z") ||
+    name.endsWith(".tar") ||
+    name.endsWith(".gz")
+  )
     return "archive";
   return "other";
 }

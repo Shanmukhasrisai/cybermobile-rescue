@@ -36,16 +36,13 @@ export function useEvidence(filter: EvidenceListFilter = {}) {
     void refresh();
   }, [refresh]);
 
-  const upload = useCallback(
-    async (input: Omit<UploadInput, "ownerId">) => {
-      const ownerId = getCurrentUserId();
-      if (!ownerId) throw new Error("Sign in required to upload evidence");
-      const item = await uploadEvidence({ ...input, ownerId });
-      setItems((prev) => [item, ...prev]);
-      return item;
-    },
-    [],
-  );
+  const upload = useCallback(async (input: Omit<UploadInput, "ownerId">) => {
+    const ownerId = getCurrentUserId();
+    if (!ownerId) throw new Error("Sign in required to upload evidence");
+    const item = await uploadEvidence({ ...input, ownerId });
+    setItems((prev) => [item, ...prev]);
+    return item;
+  }, []);
 
   const remove = useCallback(async (item: EvidenceFile) => {
     const ownerId = getCurrentUserId();

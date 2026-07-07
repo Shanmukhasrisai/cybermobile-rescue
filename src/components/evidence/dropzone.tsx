@@ -1,9 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import {
-  EVIDENCE_CATEGORIES,
-  inferCategory,
-  type EvidenceCategory,
-} from "@/lib/evidence/types";
+import { EVIDENCE_CATEGORIES, inferCategory, type EvidenceCategory } from "@/lib/evidence/types";
 
 export interface DropzoneUploadItem {
   file: File;
@@ -71,12 +67,16 @@ export function EvidenceDropzone({ onUpload, disabled }: Props) {
         onDrop={onDrop}
         disabled={disabled}
         className={`flex w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-sm transition ${
-          dragOver
-            ? "border-primary bg-primary/5"
-            : "border-border bg-card hover:border-primary/50"
+          dragOver ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"
         } disabled:cursor-not-allowed disabled:opacity-50`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-2 h-8 w-8 text-muted-foreground">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="mb-2 h-8 w-8 text-muted-foreground"
+        >
           <path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" />
         </svg>
         <p className="font-medium">Drop files here or click to browse</p>

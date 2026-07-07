@@ -121,7 +121,7 @@ export async function uploadEvidence(input: UploadInput): Promise<EvidenceFile> 
 
   // Version resolution: if parentId provided, bump highest version + 1
   let version = 1;
-  let parentId = input.parentId ?? null;
+  const parentId = input.parentId ?? null;
   if (parentId) {
     const { data: siblings } = await supabase
       .from("evidence_files")
@@ -137,13 +137,11 @@ export async function uploadEvidence(input: UploadInput): Promise<EvidenceFile> 
   const safeName = input.file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
   const storagePath = `${input.ownerId}/${input.assessmentId ?? "unassigned"}/${timestamp}_${safeName}`;
 
-  const { error: upErr } = await supabase.storage
-    .from(BUCKET)
-    .upload(storagePath, input.file, {
-      cacheControl: "3600",
-      contentType: input.file.type || "application/octet-stream",
-      upsert: false,
-    });
+  const { error: upErr } = await supabase.storage.from(BUCKET).upload(storagePath, input.file, {
+    cacheControl: "3600",
+    contentType: input.file.type || "application/octet-stream",
+    upsert: false,
+  });
   if (upErr) throw upErr;
   input.onProgress?.(80);
 
@@ -191,10 +189,7 @@ export async function uploadEvidence(input: UploadInput): Promise<EvidenceFile> 
   return mapped;
 }
 
-export async function createSignedUrl(
-  storagePath: string,
-  expiresInSeconds = 60,
-): Promise<string> {
+export async function createSignedUrl(storagePath: string, expiresInSeconds = 60): Promise<string> {
   const { data, error } = await supabase.storage
     .from(BUCKET)
     .createSignedUrl(storagePath, expiresInSeconds);
