@@ -13,7 +13,10 @@ export const Route = createFileRoute("/assessments/$id/report")({
   notFoundComponent: () => (
     <div className="mx-auto max-w-lg px-6 py-16 text-center">
       <h2 className="text-xl font-semibold">Report not available</h2>
-      <Link to="/assessments" className="mt-6 inline-block rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
+      <Link
+        to="/assessments"
+        className="mt-6 inline-block rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
+      >
         Back to assessments
       </Link>
     </div>
@@ -36,7 +39,10 @@ function ReportPage() {
 
   const risk = computeRiskScore(assessment.findings);
   const sevCounts = SEVERITIES.reduce<Record<Severity, number>>(
-    (acc, s) => { acc[s] = assessment.findings.filter((f) => f.severity === s).length; return acc; },
+    (acc, s) => {
+      acc[s] = assessment.findings.filter((f) => f.severity === s).length;
+      return acc;
+    },
     { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 },
   );
   const sorted = [...assessment.findings].sort(
@@ -57,12 +63,22 @@ function ReportPage() {
 
       <div className="no-print border-b border-border bg-muted/40 px-6 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link to="/assessments/$id" params={{ id }} className="text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            to="/assessments/$id"
+            params={{ id }}
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
             ← Back to assessment
           </Link>
           <div className="flex gap-2">
             <button
-              onClick={() => downloadBlob(`${assessment.name}-findings.csv`, "text/csv", findingsToCsv(assessment))}
+              onClick={() =>
+                downloadBlob(
+                  `${assessment.name}-findings.csv`,
+                  "text/csv",
+                  findingsToCsv(assessment),
+                )
+              }
               className="rounded-md border border-border bg-background px-3 py-1.5 text-sm hover:bg-accent"
             >
               Download CSV
@@ -80,7 +96,9 @@ function ReportPage() {
       <article className="report-page mx-auto max-w-5xl space-y-10 px-8 py-10 text-foreground">
         {/* Cover */}
         <header className="border-b border-border pb-8">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Mobile Security Assessment Report</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+            Mobile Security Assessment Report
+          </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">{assessment.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {assessment.platform} · {assessment.target}
@@ -94,8 +112,14 @@ function ReportPage() {
             <ReportField label="Report generated" value={new Date().toLocaleString()} />
             <ReportField label="Start date" value={assessment.startDate || "—"} />
             <ReportField label="Due date" value={assessment.dueDate || "—"} />
-            <ReportField label="Created" value={new Date(assessment.createdAt).toLocaleDateString()} />
-            <ReportField label="Last update" value={new Date(assessment.updatedAt).toLocaleDateString()} />
+            <ReportField
+              label="Created"
+              value={new Date(assessment.createdAt).toLocaleDateString()}
+            />
+            <ReportField
+              label="Last update"
+              value={new Date(assessment.updatedAt).toLocaleDateString()}
+            />
           </dl>
         </header>
 
@@ -110,17 +134,22 @@ function ReportPage() {
             </div>
             <div>
               <p className="text-sm">
-                This assessment identified <strong>{assessment.findings.length}</strong> security finding
-                {assessment.findings.length === 1 ? "" : "s"} across the {assessment.platform} application at{" "}
-                <strong>{assessment.target}</strong>. The composite risk score of {risk.score} places this
-                application in the <strong>{risk.band}</strong> risk band.
+                This assessment identified <strong>{assessment.findings.length}</strong> security
+                finding
+                {assessment.findings.length === 1 ? "" : "s"} across the {assessment.platform}{" "}
+                application at <strong>{assessment.target}</strong>. The composite risk score of{" "}
+                {risk.score} places this application in the <strong>{risk.band}</strong> risk band.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {SEVERITIES.map((s) => (
                   <div key={s} className="flex items-center gap-2">
-                    <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: SEV_COLOR[s] }} />
+                    <span
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ background: SEV_COLOR[s] }}
+                    />
                     <span className="text-xs">
-                      <strong>{sevCounts[s]}</strong> <span className="text-muted-foreground">{s}</span>
+                      <strong>{sevCounts[s]}</strong>{" "}
+                      <span className="text-muted-foreground">{s}</span>
                     </span>
                   </div>
                 ))}
@@ -152,23 +181,36 @@ function ReportPage() {
                     <span className="font-mono text-xs text-muted-foreground">#{i + 1}</span>
                     <span
                       className="rounded px-2 py-0.5 text-xs font-semibold"
-                      style={{ background: `${SEV_COLOR[f.severity]}22`, color: SEV_COLOR[f.severity] }}
+                      style={{
+                        background: `${SEV_COLOR[f.severity]}22`,
+                        color: SEV_COLOR[f.severity],
+                      }}
                     >
                       {f.severity}
                     </span>
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">{f.category}</span>
+                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">
+                      {f.category}
+                    </span>
                     <h3 className="text-base font-semibold">{f.title}</h3>
                   </div>
-                  {f.location && <p className="mt-2 font-mono text-xs text-muted-foreground">Location: {f.location}</p>}
+                  {f.location && (
+                    <p className="mt-2 font-mono text-xs text-muted-foreground">
+                      Location: {f.location}
+                    </p>
+                  )}
                   {f.description && (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Description</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Description
+                      </p>
                       <p className="mt-1 text-sm">{f.description}</p>
                     </div>
                   )}
                   {f.remediation && (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Remediation</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Remediation
+                      </p>
                       <p className="mt-1 text-sm">{f.remediation}</p>
                     </div>
                   )}
@@ -187,7 +229,8 @@ function ReportPage() {
                 <li key={e.id} className="rounded border border-border p-3">
                   <p className="font-medium">{e.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {e.mimeType} · {(e.size / 1024).toFixed(1)} KB · attached {new Date(e.addedAt).toLocaleString()}
+                    {e.mimeType} · {(e.size / 1024).toFixed(1)} KB · attached{" "}
+                    {new Date(e.addedAt).toLocaleString()}
                   </p>
                   {e.note && <p className="mt-1 text-xs">{e.note}</p>}
                 </li>

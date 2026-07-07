@@ -112,7 +112,11 @@ function AssessmentDetail() {
             onChange={(e) => setStatus(assessment.id, e.target.value as AssessmentStatus)}
             className={`rounded-md border px-3 py-1.5 text-sm font-semibold ${STATUS_STYLES[assessment.status]}`}
           >
-            {STATUSES.map((s) => <option key={s} value={s} className="bg-background text-foreground">{s}</option>)}
+            {STATUSES.map((s) => (
+              <option key={s} value={s} className="bg-background text-foreground">
+                {s}
+              </option>
+            ))}
           </select>
           <Link
             to="/assessments/$id/report"
@@ -122,7 +126,9 @@ function AssessmentDetail() {
             View report
           </Link>
           <button
-            onClick={() => downloadBlob(`${assessment.name}-findings.csv`, "text/csv", findingsToCsv(assessment))}
+            onClick={() =>
+              downloadBlob(`${assessment.name}-findings.csv`, "text/csv", findingsToCsv(assessment))
+            }
             className="rounded-md border border-border bg-background px-3 py-1.5 text-sm hover:bg-accent"
           >
             Export CSV
@@ -189,11 +195,19 @@ function AssessmentDetail() {
           items={assessment.evidence}
           onAdd={async (file, note) => {
             if (file.size > MAX_EVIDENCE_BYTES) {
-              alert(`File exceeds ${Math.round(MAX_EVIDENCE_BYTES / 1024 / 1024)}MB limit for browser storage.`);
+              alert(
+                `File exceeds ${Math.round(MAX_EVIDENCE_BYTES / 1024 / 1024)}MB limit for browser storage.`,
+              );
               return;
             }
             const dataUrl = await readFileAsDataUrl(file);
-            addEvidence(assessment.id, { name: file.name, mimeType: file.type || "application/octet-stream", size: file.size, dataUrl, note });
+            addEvidence(assessment.id, {
+              name: file.name,
+              mimeType: file.type || "application/octet-stream",
+              size: file.size,
+              dataUrl,
+              note,
+            });
           }}
           onDelete={(eid) => deleteEvidence(assessment.id, eid)}
         />
@@ -211,7 +225,17 @@ function AssessmentDetail() {
   );
 }
 
-function Stat({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  tone: string;
+}) {
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
@@ -257,28 +281,47 @@ function OverviewTab({
                 onChange={(e) => onUpdate({ platform: e.target.value as Platform })}
                 className="rounded border border-input bg-background px-2 py-1 text-sm"
               >
-                {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
+                {PLATFORMS.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
               </select>
             </MetaField>
             <MetaField label="Package / bundle">
-              <input defaultValue={assessment.packageId ?? ""} onBlur={(e) => onUpdate({ packageId: e.target.value })}
-                className="w-full rounded border border-input bg-background px-2 py-1 text-sm" />
+              <input
+                defaultValue={assessment.packageId ?? ""}
+                onBlur={(e) => onUpdate({ packageId: e.target.value })}
+                className="w-full rounded border border-input bg-background px-2 py-1 text-sm"
+              />
             </MetaField>
             <MetaField label="Version">
-              <input defaultValue={assessment.version ?? ""} onBlur={(e) => onUpdate({ version: e.target.value })}
-                className="w-full rounded border border-input bg-background px-2 py-1 text-sm" />
+              <input
+                defaultValue={assessment.version ?? ""}
+                onBlur={(e) => onUpdate({ version: e.target.value })}
+                className="w-full rounded border border-input bg-background px-2 py-1 text-sm"
+              />
             </MetaField>
             <MetaField label="Requested by">
-              <input defaultValue={assessment.requestedBy ?? ""} onBlur={(e) => onUpdate({ requestedBy: e.target.value })}
-                className="w-full rounded border border-input bg-background px-2 py-1 text-sm" />
+              <input
+                defaultValue={assessment.requestedBy ?? ""}
+                onBlur={(e) => onUpdate({ requestedBy: e.target.value })}
+                className="w-full rounded border border-input bg-background px-2 py-1 text-sm"
+              />
             </MetaField>
             <MetaField label="Start date">
-              <input type="date" defaultValue={assessment.startDate ?? ""} onBlur={(e) => onUpdate({ startDate: e.target.value })}
-                className="rounded border border-input bg-background px-2 py-1 text-sm" />
+              <input
+                type="date"
+                defaultValue={assessment.startDate ?? ""}
+                onBlur={(e) => onUpdate({ startDate: e.target.value })}
+                className="rounded border border-input bg-background px-2 py-1 text-sm"
+              />
             </MetaField>
             <MetaField label="Due date">
-              <input type="date" defaultValue={assessment.dueDate ?? ""} onBlur={(e) => onUpdate({ dueDate: e.target.value })}
-                className="rounded border border-input bg-background px-2 py-1 text-sm" />
+              <input
+                type="date"
+                defaultValue={assessment.dueDate ?? ""}
+                onBlur={(e) => onUpdate({ dueDate: e.target.value })}
+                className="rounded border border-input bg-background px-2 py-1 text-sm"
+              />
             </MetaField>
           </dl>
         </Card>
@@ -287,8 +330,11 @@ function OverviewTab({
       <div className="space-y-4">
         <Card title="Assigned tester">
           <div className="flex gap-2">
-            <input value={tester} onChange={(e) => setTester(e.target.value)}
-              className="flex-1 rounded border border-input bg-background px-2 py-1.5 text-sm" />
+            <input
+              value={tester}
+              onChange={(e) => setTester(e.target.value)}
+              className="flex-1 rounded border border-input bg-background px-2 py-1.5 text-sm"
+            />
             <button
               disabled={tester.trim() === assessment.tester}
               onClick={() => onReassign(tester.trim())}
@@ -299,9 +345,15 @@ function OverviewTab({
           </div>
         </Card>
         <Card title="Activity">
-          <p className="text-xs text-muted-foreground">Created {new Date(assessment.createdAt).toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">Updated {new Date(assessment.updatedAt).toLocaleString()}</p>
-          <p className="mt-3 text-xs text-muted-foreground">{assessment.timeline.length} timeline events</p>
+          <p className="text-xs text-muted-foreground">
+            Created {new Date(assessment.createdAt).toLocaleString()}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Updated {new Date(assessment.updatedAt).toLocaleString()}
+          </p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {assessment.timeline.length} timeline events
+          </p>
         </Card>
       </div>
     </div>
@@ -317,7 +369,15 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-function MetaField({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
+function MetaField({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value?: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt>
@@ -347,8 +407,13 @@ function FindingsTab({
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button onClick={() => { setAdding(true); setEditingId(null); }}
-          className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
+        <button
+          onClick={() => {
+            setAdding(true);
+            setEditingId(null);
+          }}
+          className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+        >
           + Add finding
         </button>
       </div>
@@ -356,7 +421,10 @@ function FindingsTab({
       {adding && (
         <FindingForm
           onCancel={() => setAdding(false)}
-          onSubmit={(f) => { onAdd(f); setAdding(false); }}
+          onSubmit={(f) => {
+            onAdd(f);
+            setAdding(false);
+          }}
         />
       )}
 
@@ -372,26 +440,46 @@ function FindingsTab({
                 <FindingForm
                   initial={f}
                   onCancel={() => setEditingId(null)}
-                  onSubmit={(patch) => { onUpdate(f.id, patch); setEditingId(null); }}
+                  onSubmit={(patch) => {
+                    onUpdate(f.id, patch);
+                    setEditingId(null);
+                  }}
                 />
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${SEV_STYLES[f.severity]}`}>
+                    <span
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${SEV_STYLES[f.severity]}`}
+                    >
                       {f.severity}
                     </span>
-                    <span className="rounded bg-primary/15 px-2 py-0.5 font-mono text-xs text-primary">{f.category}</span>
+                    <span className="rounded bg-primary/15 px-2 py-0.5 font-mono text-xs text-primary">
+                      {f.category}
+                    </span>
                     <h4 className="text-sm font-semibold">{f.title}</h4>
                     <div className="ml-auto flex gap-1">
-                      <button onClick={() => setEditingId(f.id)} className="text-xs text-muted-foreground hover:text-foreground">Edit</button>
-                      <button onClick={() => confirm("Delete this finding?") && onDelete(f.id)} className="text-xs text-destructive hover:opacity-80">Delete</button>
+                      <button
+                        onClick={() => setEditingId(f.id)}
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => confirm("Delete this finding?") && onDelete(f.id)}
+                        className="text-xs text-destructive hover:opacity-80"
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
-                  {f.location && <p className="mt-2 font-mono text-xs text-muted-foreground">{f.location}</p>}
+                  {f.location && (
+                    <p className="mt-2 font-mono text-xs text-muted-foreground">{f.location}</p>
+                  )}
                   {f.description && <p className="mt-2 text-sm">{f.description}</p>}
                   {f.remediation && (
                     <p className="mt-2 text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground/80">Remediation:</span> {f.remediation}
+                      <span className="font-semibold text-foreground/80">Remediation:</span>{" "}
+                      {f.remediation}
                     </p>
                   )}
                 </>
@@ -425,26 +513,58 @@ function FindingForm({
   return (
     <div className="space-y-3">
       <div className="grid gap-3 md:grid-cols-[1fr_140px_120px]">
-        <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Finding title *"
-          className="rounded border border-input bg-background px-3 py-2 text-sm" />
-        <select value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Severity })}
-          className="rounded border border-input bg-background px-3 py-2 text-sm">
-          {SEVERITIES.map((s) => <option key={s}>{s}</option>)}
+        <input
+          value={f.title}
+          onChange={(e) => setF({ ...f, title: e.target.value })}
+          placeholder="Finding title *"
+          className="rounded border border-input bg-background px-3 py-2 text-sm"
+        />
+        <select
+          value={f.severity}
+          onChange={(e) => setF({ ...f, severity: e.target.value as Severity })}
+          className="rounded border border-input bg-background px-3 py-2 text-sm"
+        >
+          {SEVERITIES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
         </select>
-        <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}
-          className="rounded border border-input bg-background px-3 py-2 text-sm">
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+        <select
+          value={f.category}
+          onChange={(e) => setF({ ...f, category: e.target.value })}
+          className="rounded border border-input bg-background px-3 py-2 text-sm"
+        >
+          {CATEGORIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
         </select>
       </div>
-      <input value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })}
+      <input
+        value={f.location}
+        onChange={(e) => setF({ ...f, location: e.target.value })}
         placeholder="Location (e.g. AndroidManifest.xml:14)"
-        className="w-full rounded border border-input bg-background px-3 py-2 font-mono text-xs" />
-      <textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })}
-        placeholder="Description of the issue" className="w-full rounded border border-input bg-background px-3 py-2 text-sm" />
-      <textarea rows={2} value={f.remediation} onChange={(e) => setF({ ...f, remediation: e.target.value })}
-        placeholder="Remediation guidance" className="w-full rounded border border-input bg-background px-3 py-2 text-sm" />
+        className="w-full rounded border border-input bg-background px-3 py-2 font-mono text-xs"
+      />
+      <textarea
+        rows={3}
+        value={f.description}
+        onChange={(e) => setF({ ...f, description: e.target.value })}
+        placeholder="Description of the issue"
+        className="w-full rounded border border-input bg-background px-3 py-2 text-sm"
+      />
+      <textarea
+        rows={2}
+        value={f.remediation}
+        onChange={(e) => setF({ ...f, remediation: e.target.value })}
+        placeholder="Remediation guidance"
+        className="w-full rounded border border-input bg-background px-3 py-2 text-sm"
+      />
       <div className="flex justify-end gap-2">
-        <button onClick={onCancel} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent">Cancel</button>
+        <button
+          onClick={onCancel}
+          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent"
+        >
+          Cancel
+        </button>
         <button
           disabled={!f.title.trim()}
           onClick={() => onSubmit(f)}
@@ -464,7 +584,15 @@ function EvidenceTab({
   onAdd,
   onDelete,
 }: {
-  items: { id: string; name: string; mimeType: string; size: number; addedAt: string; dataUrl: string; note?: string }[];
+  items: {
+    id: string;
+    name: string;
+    mimeType: string;
+    size: number;
+    addedAt: string;
+    dataUrl: string;
+    note?: string;
+  }[];
   onAdd: (file: File, note?: string) => void | Promise<void>;
   onDelete: (id: string) => void;
 }) {
@@ -474,7 +602,9 @@ function EvidenceTab({
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-dashed border-border bg-card p-6">
-        <label className="block text-sm font-medium">Attach evidence (screenshot, log, HAR — up to 3 MB)</label>
+        <label className="block text-sm font-medium">
+          Attach evidence (screenshot, log, HAR — up to 3 MB)
+        </label>
         <input
           type="text"
           value={note}
@@ -517,7 +647,11 @@ function EvidenceTab({
                 </div>
               )}
               <div className="space-y-1 p-3">
-                <a href={e.dataUrl} download={e.name} className="block truncate text-sm font-medium hover:text-primary">
+                <a
+                  href={e.dataUrl}
+                  download={e.name}
+                  className="block truncate text-sm font-medium hover:text-primary"
+                >
                   {e.name}
                 </a>
                 <p className="text-xs text-muted-foreground">
@@ -541,9 +675,17 @@ function EvidenceTab({
 
 /* ---------------- Timeline ---------------- */
 
-function TimelineTab({ timeline }: { timeline: { id: string; at: string; actor: string; message: string }[] }) {
+function TimelineTab({
+  timeline,
+}: {
+  timeline: { id: string; at: string; actor: string; message: string }[];
+}) {
   if (timeline.length === 0) {
-    return <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No activity yet.</p>;
+    return (
+      <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+        No activity yet.
+      </p>
+    );
   }
   return (
     <ol className="relative space-y-4 border-l border-border pl-6">
@@ -551,7 +693,9 @@ function TimelineTab({ timeline }: { timeline: { id: string; at: string; actor: 
         <li key={t.id} className="relative">
           <span className="absolute -left-[27px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
           <p className="text-sm">{t.message}</p>
-          <p className="text-xs text-muted-foreground">{t.actor} · {new Date(t.at).toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">
+            {t.actor} · {new Date(t.at).toLocaleString()}
+          </p>
         </li>
       ))}
     </ol>
@@ -578,15 +722,27 @@ function NotesTab({
     <div className="space-y-4">
       <div className="rounded-lg border border-border bg-card p-4">
         <div className="grid gap-3 md:grid-cols-[200px_1fr]">
-          <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author"
-            className="rounded border border-input bg-background px-3 py-2 text-sm" />
-          <textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)}
-            placeholder="Add a working note…" className="rounded border border-input bg-background px-3 py-2 text-sm" />
+          <input
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            placeholder="Author"
+            className="rounded border border-input bg-background px-3 py-2 text-sm"
+          />
+          <textarea
+            rows={3}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="Add a working note…"
+            className="rounded border border-input bg-background px-3 py-2 text-sm"
+          />
         </div>
         <div className="mt-3 flex justify-end">
           <button
             disabled={!body.trim() || !author.trim()}
-            onClick={() => { onAdd(author.trim(), body.trim()); setBody(""); }}
+            onClick={() => {
+              onAdd(author.trim(), body.trim());
+              setBody("");
+            }}
             className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             Add note
@@ -594,14 +750,23 @@ function NotesTab({
         </div>
       </div>
       {notes.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No notes yet.</p>
+        <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          No notes yet.
+        </p>
       ) : (
         <ul className="space-y-3">
           {notes.map((n) => (
             <li key={n.id} className="rounded-lg border border-border bg-card p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">{n.author} · {new Date(n.at).toLocaleString()}</p>
-                <button onClick={() => confirm("Delete this note?") && onDelete(n.id)} className="text-xs text-destructive hover:opacity-80">Delete</button>
+                <p className="text-xs text-muted-foreground">
+                  {n.author} · {new Date(n.at).toLocaleString()}
+                </p>
+                <button
+                  onClick={() => confirm("Delete this note?") && onDelete(n.id)}
+                  className="text-xs text-destructive hover:opacity-80"
+                >
+                  Delete
+                </button>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-sm">{n.body}</p>
             </li>

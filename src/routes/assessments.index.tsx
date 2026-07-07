@@ -58,7 +58,8 @@ function AssessmentsIndex() {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Assessments</h2>
           <p className="text-sm text-muted-foreground">
-            {counts.All} total · {counts.Active} active · {counts.Review} in review · {counts.Completed} completed
+            {counts.All} total · {counts.Active} active · {counts.Review} in review ·{" "}
+            {counts.Completed} completed
           </p>
         </div>
         <button
@@ -76,7 +77,9 @@ function AssessmentsIndex() {
               key={s}
               onClick={() => setStatusFilter(s)}
               className={`rounded px-3 py-1.5 transition ${
-                statusFilter === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                statusFilter === s
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {s} <span className="ml-1 text-xs opacity-70">{counts[s]}</span>
@@ -94,7 +97,9 @@ function AssessmentsIndex() {
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <p className="text-sm text-muted-foreground">
-            {assessments.length === 0 ? "No assessments yet." : "No assessments match your filters."}
+            {assessments.length === 0
+              ? "No assessments yet."
+              : "No assessments match your filters."}
           </p>
           {assessments.length === 0 && (
             <button
@@ -123,17 +128,31 @@ function AssessmentsIndex() {
               {filtered.map((a) => {
                 const risk = computeRiskScore(a.findings);
                 return (
-                  <tr key={a.id} className="border-b border-border/60 last:border-0 hover:bg-muted/30">
+                  <tr
+                    key={a.id}
+                    className="border-b border-border/60 last:border-0 hover:bg-muted/30"
+                  >
                     <td className="px-5 py-3">
-                      <Link to="/assessments/$id" params={{ id: a.id }} className="font-medium hover:text-primary">
+                      <Link
+                        to="/assessments/$id"
+                        params={{ id: a.id }}
+                        className="font-medium hover:text-primary"
+                      >
                         {a.name}
                       </Link>
-                      <p className="text-xs text-muted-foreground">{a.target}{a.packageId ? ` · ${a.packageId}` : ""}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {a.target}
+                        {a.packageId ? ` · ${a.packageId}` : ""}
+                      </p>
                     </td>
                     <td className="px-5 py-3 text-muted-foreground">{a.platform}</td>
-                    <td className="px-5 py-3">{a.tester || <span className="text-muted-foreground">Unassigned</span>}</td>
                     <td className="px-5 py-3">
-                      <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[a.status]}`}>
+                      {a.tester || <span className="text-muted-foreground">Unassigned</span>}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[a.status]}`}
+                      >
                         {a.status}
                       </span>
                     </td>
@@ -142,7 +161,9 @@ function AssessmentsIndex() {
                       <span className="ml-1.5 text-xs text-muted-foreground">{risk.band}</span>
                     </td>
                     <td className="px-5 py-3 font-mono text-xs">{a.findings.length}</td>
-                    <td className="px-5 py-3 text-xs text-muted-foreground">{new Date(a.updatedAt).toLocaleString()}</td>
+                    <td className="px-5 py-3 text-xs text-muted-foreground">
+                      {new Date(a.updatedAt).toLocaleString()}
+                    </td>
                   </tr>
                 );
               })}
@@ -164,7 +185,13 @@ function AssessmentsIndex() {
   );
 }
 
-function NewAssessmentWizard({ onSubmit, onClose }: { onSubmit: (i: NewAssessmentInput) => void; onClose: () => void }) {
+function NewAssessmentWizard({
+  onSubmit,
+  onClose,
+}: {
+  onSubmit: (i: NewAssessmentInput) => void;
+  onClose: () => void;
+}) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<NewAssessmentInput>({
     name: "",
@@ -199,32 +226,64 @@ function NewAssessmentWizard({ onSubmit, onClose }: { onSubmit: (i: NewAssessmen
             <h3 className="text-base font-semibold">New Assessment</h3>
             <p className="text-xs text-muted-foreground">Step {step} of 3</p>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">✕</button>
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground"
+            aria-label="Close"
+          >
+            ✕
+          </button>
         </div>
 
         <div className="space-y-4 px-6 py-6">
           {step === 1 && (
             <>
               <Field label="Assessment name" required>
-                <input value={form.name} onChange={(e) => update("name", e.target.value)}
-                  placeholder="Acme Banking iOS – Q1 audit" className="input" />
+                <input
+                  value={form.name}
+                  onChange={(e) => update("name", e.target.value)}
+                  placeholder="Acme Banking iOS – Q1 audit"
+                  className="input"
+                />
               </Field>
               <Field label="Target" required>
-                <input value={form.target} onChange={(e) => update("target", e.target.value)}
-                  placeholder="app.acme.com  or  192.168.1.10" className="input" />
+                <input
+                  value={form.target}
+                  onChange={(e) => update("target", e.target.value)}
+                  placeholder="app.acme.com  or  192.168.1.10"
+                  className="input"
+                />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Platform">
-                  <select value={form.platform} onChange={(e) => update("platform", e.target.value as Platform)} className="input">
-                    {PLATFORMS.map((p) => <option key={p} value={p}>{p}</option>)}
+                  <select
+                    value={form.platform}
+                    onChange={(e) => update("platform", e.target.value as Platform)}
+                    className="input"
+                  >
+                    {PLATFORMS.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <Field label="App version">
-                  <input value={form.version} onChange={(e) => update("version", e.target.value)} placeholder="2.14.0" className="input" />
+                  <input
+                    value={form.version}
+                    onChange={(e) => update("version", e.target.value)}
+                    placeholder="2.14.0"
+                    className="input"
+                  />
                 </Field>
               </div>
               <Field label="Package / bundle ID">
-                <input value={form.packageId} onChange={(e) => update("packageId", e.target.value)} placeholder="com.acme.banking" className="input" />
+                <input
+                  value={form.packageId}
+                  onChange={(e) => update("packageId", e.target.value)}
+                  placeholder="com.acme.banking"
+                  className="input"
+                />
               </Field>
             </>
           )}
@@ -232,17 +291,37 @@ function NewAssessmentWizard({ onSubmit, onClose }: { onSubmit: (i: NewAssessmen
           {step === 2 && (
             <>
               <Field label="Assigned tester" required>
-                <input value={form.tester} onChange={(e) => update("tester", e.target.value)} placeholder="Alex Rivera" className="input" />
+                <input
+                  value={form.tester}
+                  onChange={(e) => update("tester", e.target.value)}
+                  placeholder="Alex Rivera"
+                  className="input"
+                />
               </Field>
               <Field label="Requested by">
-                <input value={form.requestedBy} onChange={(e) => update("requestedBy", e.target.value)} placeholder="Product security team" className="input" />
+                <input
+                  value={form.requestedBy}
+                  onChange={(e) => update("requestedBy", e.target.value)}
+                  placeholder="Product security team"
+                  className="input"
+                />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Start date">
-                  <input type="date" value={form.startDate} onChange={(e) => update("startDate", e.target.value)} className="input" />
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => update("startDate", e.target.value)}
+                    className="input"
+                  />
                 </Field>
                 <Field label="Due date">
-                  <input type="date" value={form.dueDate} onChange={(e) => update("dueDate", e.target.value)} className="input" />
+                  <input
+                    type="date"
+                    value={form.dueDate}
+                    onChange={(e) => update("dueDate", e.target.value)}
+                    className="input"
+                  />
                 </Field>
               </div>
             </>
@@ -251,14 +330,25 @@ function NewAssessmentWizard({ onSubmit, onClose }: { onSubmit: (i: NewAssessmen
           {step === 3 && (
             <>
               <Field label="Scope & rules of engagement">
-                <textarea rows={6} value={form.scope} onChange={(e) => update("scope", e.target.value)}
+                <textarea
+                  rows={6}
+                  value={form.scope}
+                  onChange={(e) => update("scope", e.target.value)}
                   placeholder="In-scope: mobile app + REST API. Out of scope: third-party SDKs. No DoS testing. Business hours only."
-                  className="input font-mono text-xs leading-relaxed" />
+                  className="input font-mono text-xs leading-relaxed"
+                />
               </Field>
               <div className="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                <p><span className="font-semibold text-foreground">Summary:</span></p>
-                <p>{form.name || "(name)"} · {form.platform} · {form.target || "(target)"}</p>
-                <p>Tester: {form.tester || "(unassigned)"}{form.dueDate ? ` · due ${form.dueDate}` : ""}</p>
+                <p>
+                  <span className="font-semibold text-foreground">Summary:</span>
+                </p>
+                <p>
+                  {form.name || "(name)"} · {form.platform} · {form.target || "(target)"}
+                </p>
+                <p>
+                  Tester: {form.tester || "(unassigned)"}
+                  {form.dueDate ? ` · due ${form.dueDate}` : ""}
+                </p>
               </div>
             </>
           )}
@@ -296,7 +386,15 @@ function NewAssessmentWizard({ onSubmit, onClose }: { onSubmit: (i: NewAssessmen
   );
 }
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+function Field({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block space-y-1.5 text-sm">
       <span className="font-medium">

@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type {
-  Assessment,
-  AssessmentStatus,
-  Evidence,
-  Finding,
-  Note,
-  TimelineEntry,
-} from "./types";
+import type { Assessment, AssessmentStatus, Evidence, Finding, Note, TimelineEntry } from "./types";
 import { SEVERITY_WEIGHT } from "./types";
 
 const STORAGE_KEY = "cybermobile.assessments.v1";
@@ -161,10 +154,7 @@ export function useAssessments() {
     setState((prev) => ({
       assessments: prev.assessments.map((a) =>
         a.id === id
-          ? withTimeline(
-              { ...a, tester },
-              { actor: "system", message: `Reassigned to ${tester}` },
-            )
+          ? withTimeline({ ...a, tester }, { actor: "system", message: `Reassigned to ${tester}` })
           : a,
       ),
     }));
@@ -291,7 +281,15 @@ export function computeRiskScore(findings: Finding[]): { score: number; band: st
   // Normalize: cap at 100, scale so 5 CRITICALs ≈ 100.
   const score = Math.min(100, Math.round((raw / 50) * 100));
   const band =
-    score >= 80 ? "Critical" : score >= 60 ? "High" : score >= 30 ? "Medium" : score >= 10 ? "Low" : "Minimal";
+    score >= 80
+      ? "Critical"
+      : score >= 60
+        ? "High"
+        : score >= 30
+          ? "Medium"
+          : score >= 10
+            ? "Low"
+            : "Minimal";
   return { score, band };
 }
 
