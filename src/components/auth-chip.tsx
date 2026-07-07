@@ -10,9 +10,11 @@ import { runOneTimeMigration, type MigrationSummary } from "@/lib/backend/migrat
  */
 export function AuthChip() {
   const { session, ready } = useSession();
-  const [migration, setMigration] = useState<
-    { status: "idle" | "running" | "done" | "failed"; summary?: MigrationSummary; error?: string }
-  >({ status: "idle" });
+  const [migration, setMigration] = useState<{
+    status: "idle" | "running" | "done" | "failed";
+    summary?: MigrationSummary;
+    error?: string;
+  }>({ status: "idle" });
 
   useEffect(() => {
     if (!ready || !session) return;

@@ -90,10 +90,7 @@ function getServerSnapshot(): State {
 async function fetchOrgsAndClients(
   userId: string,
 ): Promise<{ organizations: Organization[]; clients: Client[] }> {
-  const { data } = await supabase
-    .from("organizations")
-    .select("data")
-    .eq("owner_id", userId);
+  const { data } = await supabase.from("organizations").select("data").eq("owner_id", userId);
   const organizations: Organization[] = [];
   const clients: Client[] = [];
   for (const row of data ?? []) {
@@ -188,7 +185,12 @@ function withProjectTimeline(p: Project, entry: Omit<ProjectTimelineEntry, "id" 
 function persistProject(p: Project) {
   const owner = currentUserId;
   if (!owner) return;
-  bgSync(() => dbUpsertProject(owner, p as unknown as { id: string; clientId: string } & Record<string, unknown>));
+  bgSync(() =>
+    dbUpsertProject(
+      owner,
+      p as unknown as { id: string; clientId: string } & Record<string, unknown>,
+    ),
+  );
 }
 
 function persistDelete(id: string) {
