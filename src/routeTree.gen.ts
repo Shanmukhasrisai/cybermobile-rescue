@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IpaRouteImport } from './routes/ipa'
+import { Route as DynamicRouteImport } from './routes/dynamic'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as ApkRouteImport } from './routes/apk'
 import { Route as IndexRouteImport } from './routes/index'
@@ -20,6 +21,11 @@ import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$i
 const IpaRoute = IpaRouteImport.update({
   id: '/ipa',
   path: '/ipa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DynamicRoute = DynamicRouteImport.update({
+  id: '/dynamic',
+  path: '/dynamic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssessmentsRoute = AssessmentsRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
+  '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments': typeof AssessmentsIndexRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/apk'
     | '/assessments'
+    | '/dynamic'
     | '/ipa'
     | '/assessments/$id'
     | '/assessments/'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/apk'
+    | '/dynamic'
     | '/ipa'
     | '/assessments/$id'
     | '/assessments'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/apk'
     | '/assessments'
+    | '/dynamic'
     | '/ipa'
     | '/assessments/$id'
     | '/assessments/'
@@ -113,6 +125,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApkRoute: typeof ApkRoute
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
+  DynamicRoute: typeof DynamicRoute
   IpaRoute: typeof IpaRoute
 }
 
@@ -123,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/ipa'
       fullPath: '/ipa'
       preLoaderRoute: typeof IpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dynamic': {
+      id: '/dynamic'
+      path: '/dynamic'
+      fullPath: '/dynamic'
+      preLoaderRoute: typeof DynamicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assessments': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
+  DynamicRoute: DynamicRoute,
   IpaRoute: IpaRoute,
 }
 export const routeTree = rootRouteImport

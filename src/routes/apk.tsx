@@ -124,6 +124,9 @@ function ApkAnalysisPage() {
             <Link to="/ipa" className="hover:text-foreground">
               IPA Analysis
             </Link>
+            <Link to="/dynamic" className="hover:text-foreground">
+              Dynamic
+            </Link>
           </nav>
         </div>
       </header>

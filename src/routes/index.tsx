@@ -255,6 +255,9 @@ function Dashboard() {
             <Link to="/ipa" className="hover:text-foreground">
               IPA Analysis
             </Link>
+            <Link to="/dynamic" className="hover:text-foreground">
+              Dynamic Testing
+            </Link>
             <Link to="/assessments" className="hover:text-foreground">
               Assessments
             </Link>
