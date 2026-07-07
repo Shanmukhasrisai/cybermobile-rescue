@@ -13,6 +13,7 @@ import { Route as ThreatIntelRouteImport } from './routes/threat-intel'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as IpaRouteImport } from './routes/ipa'
+import { Route as EvidenceRouteImport } from './routes/evidence'
 import { Route as DynamicRouteImport } from './routes/dynamic'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
@@ -43,6 +44,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const IpaRoute = IpaRouteImport.update({
   id: '/ipa',
   path: '/ipa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EvidenceRoute = EvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DynamicRoute = DynamicRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
+  '/evidence': typeof EvidenceRoute
   '/ipa': typeof IpaRoute
   '/notifications': typeof NotificationsRoute
   '/projects': typeof ProjectsRouteWithChildren
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/apk': typeof ApkRoute
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
+  '/evidence': typeof EvidenceRoute
   '/ipa': typeof IpaRoute
   '/notifications': typeof NotificationsRoute
   '/threat-intel': typeof ThreatIntelRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
+  '/evidence': typeof EvidenceRoute
   '/ipa': typeof IpaRoute
   '/notifications': typeof NotificationsRoute
   '/projects': typeof ProjectsRouteWithChildren
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/auth'
     | '/dynamic'
+    | '/evidence'
     | '/ipa'
     | '/notifications'
     | '/projects'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/apk'
     | '/auth'
     | '/dynamic'
+    | '/evidence'
     | '/ipa'
     | '/notifications'
     | '/threat-intel'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/auth'
     | '/dynamic'
+    | '/evidence'
     | '/ipa'
     | '/notifications'
     | '/projects'
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
   AuthRoute: typeof AuthRoute
   DynamicRoute: typeof DynamicRoute
+  EvidenceRoute: typeof EvidenceRoute
   IpaRoute: typeof IpaRoute
   NotificationsRoute: typeof NotificationsRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       path: '/ipa'
       fullPath: '/ipa'
       preLoaderRoute: typeof IpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/evidence': {
+      id: '/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof EvidenceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dynamic': {
@@ -373,6 +393,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentsRoute: AssessmentsRouteWithChildren,
   AuthRoute: AuthRoute,
   DynamicRoute: DynamicRoute,
+  EvidenceRoute: EvidenceRoute,
   IpaRoute: IpaRoute,
   NotificationsRoute: NotificationsRoute,
   ProjectsRoute: ProjectsRouteWithChildren,

@@ -153,6 +153,81 @@ export type Database = {
           },
         ]
       }
+      evidence_files: {
+        Row: {
+          assessment_id: string | null
+          category: string
+          created_at: string
+          filename: string
+          finding_id: string | null
+          id: string
+          mime_type: string
+          note: string | null
+          owner_id: string
+          parent_id: string | null
+          sha256: string
+          size_bytes: number
+          storage_path: string
+          tags: string[]
+          updated_at: string
+          version: number
+          virus_scan_status: string
+        }
+        Insert: {
+          assessment_id?: string | null
+          category?: string
+          created_at?: string
+          filename: string
+          finding_id?: string | null
+          id?: string
+          mime_type: string
+          note?: string | null
+          owner_id: string
+          parent_id?: string | null
+          sha256: string
+          size_bytes: number
+          storage_path: string
+          tags?: string[]
+          updated_at?: string
+          version?: number
+          virus_scan_status?: string
+        }
+        Update: {
+          assessment_id?: string | null
+          category?: string
+          created_at?: string
+          filename?: string
+          finding_id?: string | null
+          id?: string
+          mime_type?: string
+          note?: string | null
+          owner_id?: string
+          parent_id?: string | null
+          sha256?: string
+          size_bytes?: number
+          storage_path?: string
+          tags?: string[]
+          updated_at?: string
+          version?: number
+          virus_scan_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_files_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_files_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "evidence_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       migration_log: {
         Row: {
           migrated_at: string
