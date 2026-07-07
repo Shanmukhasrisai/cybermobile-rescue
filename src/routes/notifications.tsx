@@ -4,10 +4,7 @@ import { useNotifications } from "@/lib/collab/hooks";
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({
-    meta: [
-      { title: "Notifications · CyberMobilePenTest" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Notifications · CyberMobilePenTest" }, { name: "robots", content: "noindex" }],
   }),
   component: NotificationsPage,
 });
@@ -67,9 +64,7 @@ function NotificationsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{n.title}</p>
-                  {n.body && (
-                    <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>
-                  )}
+                  {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>}
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     {n.kind} · {new Date(n.createdAt).toLocaleString()}
                   </p>

@@ -143,9 +143,7 @@ function CommentItem({
   return (
     <li
       className={`rounded-lg border p-3 ${
-        comment.resolved
-          ? "border-emerald-500/30 bg-emerald-500/5"
-          : "border-border bg-card"
+        comment.resolved ? "border-emerald-500/30 bg-emerald-500/5" : "border-border bg-card"
       }`}
     >
       <div className="flex items-start justify-between gap-2">

@@ -44,7 +44,15 @@ export const Route = createFileRoute("/assessments/$id")({
   component: AssessmentDetail,
 });
 
-type Tab = "overview" | "findings" | "evidence" | "timeline" | "notes" | "comments" | "review" | "activity";
+type Tab =
+  | "overview"
+  | "findings"
+  | "evidence"
+  | "timeline"
+  | "notes"
+  | "comments"
+  | "review"
+  | "activity";
 
 const SEV_STYLES: Record<Severity, string> = {
   CRITICAL: "bg-red-500/15 text-red-300 border-red-500/40",
@@ -491,9 +499,7 @@ function FindingsTab({
                     <h4 className="text-sm font-semibold">{f.title}</h4>
                     <div className="ml-auto flex gap-2">
                       <button
-                        onClick={() =>
-                          setCommentsOpen((s) => ({ ...s, [f.id]: !s[f.id] }))
-                        }
+                        onClick={() => setCommentsOpen((s) => ({ ...s, [f.id]: !s[f.id] }))}
                         className="text-xs text-muted-foreground hover:text-foreground"
                       >
                         💬 {commentsOpen[f.id] ? "Hide" : "Comments"}

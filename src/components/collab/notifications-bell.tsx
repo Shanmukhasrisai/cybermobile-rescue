@@ -57,7 +57,9 @@ export function NotificationsBell() {
           </div>
           <ul className="max-h-80 divide-y divide-border overflow-y-auto">
             {items.length === 0 ? (
-              <li className="p-4 text-center text-xs text-muted-foreground">You're all caught up.</li>
+              <li className="p-4 text-center text-xs text-muted-foreground">
+                You're all caught up.
+              </li>
             ) : (
               items.slice(0, 10).map((n) => (
                 <li key={n.id} className={n.readAt ? "" : "bg-primary/5"}>
@@ -71,7 +73,9 @@ export function NotificationsBell() {
                   >
                     <p className="text-xs font-medium">{n.title}</p>
                     {n.body && (
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">{n.body}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+                        {n.body}
+                      </p>
                     )}
                     <p className="mt-0.5 text-[10px] text-muted-foreground">
                       {new Date(n.createdAt).toLocaleString()}

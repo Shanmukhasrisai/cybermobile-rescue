@@ -167,13 +167,10 @@ export function useComments(assessmentId: string | undefined) {
     [assessmentId, session],
   );
 
-  const edit = useCallback(
-    async (id: string, body: string) => {
-      await updateComment(id, { body });
-      setItems((prev) => prev.map((c) => (c.id === id ? { ...c, body } : c)));
-    },
-    [],
-  );
+  const edit = useCallback(async (id: string, body: string) => {
+    await updateComment(id, { body });
+    setItems((prev) => prev.map((c) => (c.id === id ? { ...c, body } : c)));
+  }, []);
 
   const remove = useCallback(
     async (id: string) => {
@@ -317,7 +314,9 @@ export function useMyReviewQueue() {
       setItems([]);
       return;
     }
-    void listMyReviewQueue(session.user.id).then(setItems).catch(() => setItems([]));
+    void listMyReviewQueue(session.user.id)
+      .then(setItems)
+      .catch(() => setItems([]));
   }, [session]);
   return items;
 }

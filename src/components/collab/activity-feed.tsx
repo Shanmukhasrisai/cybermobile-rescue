@@ -38,9 +38,7 @@ export function ActivityFeed({
             <div className="flex-1">
               <p>
                 <span className="font-semibold">{displayNameOf(actor)}</span>{" "}
-                <span className="text-muted-foreground">
-                  {ACTION_LABEL[e.action] ?? e.action}
-                </span>
+                <span className="text-muted-foreground">{ACTION_LABEL[e.action] ?? e.action}</span>
                 {!compact && e.entityType && (
                   <span className="ml-1 text-muted-foreground">on {e.entityType}</span>
                 )}
