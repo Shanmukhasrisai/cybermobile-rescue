@@ -21,6 +21,11 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 # time — that way the app boots instantly even when Postgres is unreachable.
 
 
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 def _ctx(request: Request, **extra: object) -> dict[str, object]:
     return {"request": request, "user": auth.current_user(request), **extra}
 
