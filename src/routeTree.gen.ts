@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
+import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
 
 const AssessmentsRoute = AssessmentsRouteImport.update({
   id: '/assessments',
@@ -28,28 +29,36 @@ const AssessmentsIndexRoute = AssessmentsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AssessmentsRoute,
 } as any)
+const AssessmentsIdRoute = AssessmentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AssessmentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/assessments/$id': typeof AssessmentsIdRoute
   '/assessments/': typeof AssessmentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessments/$id': typeof AssessmentsIdRoute
   '/assessments': typeof AssessmentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assessments': typeof AssessmentsRouteWithChildren
+  '/assessments/$id': typeof AssessmentsIdRoute
   '/assessments/': typeof AssessmentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assessments' | '/assessments/'
+  fullPaths: '/' | '/assessments' | '/assessments/$id' | '/assessments/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assessments'
-  id: '__root__' | '/' | '/assessments' | '/assessments/'
+  to: '/' | '/assessments/$id' | '/assessments'
+  id: '__root__' | '/' | '/assessments' | '/assessments/$id' | '/assessments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -80,14 +89,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssessmentsIndexRouteImport
       parentRoute: typeof AssessmentsRoute
     }
+    '/assessments/$id': {
+      id: '/assessments/$id'
+      path: '/$id'
+      fullPath: '/assessments/$id'
+      preLoaderRoute: typeof AssessmentsIdRouteImport
+      parentRoute: typeof AssessmentsRoute
+    }
   }
 }
 
 interface AssessmentsRouteChildren {
+  AssessmentsIdRoute: typeof AssessmentsIdRoute
   AssessmentsIndexRoute: typeof AssessmentsIndexRoute
 }
 
 const AssessmentsRouteChildren: AssessmentsRouteChildren = {
+  AssessmentsIdRoute: AssessmentsIdRoute,
   AssessmentsIndexRoute: AssessmentsIndexRoute,
 }
 
