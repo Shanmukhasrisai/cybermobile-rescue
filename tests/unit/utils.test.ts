@@ -9,6 +9,7 @@ describe("cn()", () => {
     expect(cn("p-2", "p-4")).toBe("p-4");
   });
   it("handles conditional falsy values", () => {
-    expect(cn("a", false && "b", null, undefined, "c")).toBe("a c");
+    const cond = false as boolean;
+    expect(cn("a", cond && "b", null, undefined, "c")).toBe("a c");
   });
 });
