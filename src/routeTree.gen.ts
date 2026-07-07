@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ThreatIntelRouteImport } from './routes/threat-intel'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as IpaRouteImport } from './routes/ipa'
 import { Route as DynamicRouteImport } from './routes/dynamic'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as ApkRouteImport } from './routes/apk'
+import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
@@ -31,6 +33,11 @@ const ThreatIntelRoute = ThreatIntelRouteImport.update({
 const ProjectsRoute = ProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IpaRoute = IpaRouteImport.update({
@@ -56,6 +63,11 @@ const AssessmentsRoute = AssessmentsRouteImport.update({
 const ApkRoute = ApkRouteImport.update({
   id: '/apk',
   path: '/apk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -91,11 +103,13 @@ const AssessmentsIdReportRoute = AssessmentsIdReportRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/activity': typeof ActivityRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/notifications': typeof NotificationsRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
@@ -106,10 +120,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/activity': typeof ActivityRoute
   '/apk': typeof ApkRoute
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/notifications': typeof NotificationsRoute
   '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/projects/$id': typeof ProjectsIdRoute
@@ -120,11 +136,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/activity': typeof ActivityRoute
   '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
   '/auth': typeof AuthRoute
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/notifications': typeof NotificationsRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
@@ -137,11 +155,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/activity'
     | '/apk'
     | '/assessments'
     | '/auth'
     | '/dynamic'
     | '/ipa'
+    | '/notifications'
     | '/projects'
     | '/threat-intel'
     | '/assessments/$id'
@@ -152,10 +172,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/activity'
     | '/apk'
     | '/auth'
     | '/dynamic'
     | '/ipa'
+    | '/notifications'
     | '/threat-intel'
     | '/assessments/$id'
     | '/projects/$id'
@@ -165,11 +187,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/activity'
     | '/apk'
     | '/assessments'
     | '/auth'
     | '/dynamic'
     | '/ipa'
+    | '/notifications'
     | '/projects'
     | '/threat-intel'
     | '/assessments/$id'
@@ -181,11 +205,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ActivityRoute: typeof ActivityRoute
   ApkRoute: typeof ApkRoute
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
   AuthRoute: typeof AuthRoute
   DynamicRoute: typeof DynamicRoute
   IpaRoute: typeof IpaRoute
+  NotificationsRoute: typeof NotificationsRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   ThreatIntelRoute: typeof ThreatIntelRoute
 }
@@ -204,6 +230,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ipa': {
@@ -239,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/apk'
       fullPath: '/apk'
       preLoaderRoute: typeof ApkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -328,11 +368,13 @@ const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ActivityRoute: ActivityRoute,
   ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
   AuthRoute: AuthRoute,
   DynamicRoute: DynamicRoute,
   IpaRoute: IpaRoute,
+  NotificationsRoute: NotificationsRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   ThreatIntelRoute: ThreatIntelRoute,
 }

@@ -16,6 +16,9 @@ import {
   type Severity,
 } from "@/lib/assessments/types";
 import { downloadBlob, findingsToCsv } from "@/lib/assessments/export";
+import { CommentsPanel } from "@/components/collab/comments-panel";
+import { ReviewPanel } from "@/components/collab/review-panel";
+import { ActivityFeed } from "@/components/collab/activity-feed";
 
 export const Route = createFileRoute("/assessments/$id")({
   head: () => ({
@@ -41,7 +44,15 @@ export const Route = createFileRoute("/assessments/$id")({
   component: AssessmentDetail,
 });
 
-type Tab = "overview" | "findings" | "evidence" | "timeline" | "notes";
+type Tab =
+  | "overview"
+  | "findings"
+  | "evidence"
+  | "timeline"
+  | "notes"
+  | "comments"
+  | "review"
+  | "activity";
 
 const SEV_STYLES: Record<Severity, string> = {
   CRITICAL: "bg-red-500/15 text-red-300 border-red-500/40",
@@ -157,7 +168,18 @@ function AssessmentDetail() {
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 border-b border-border">
-        {(["overview", "findings", "evidence", "timeline", "notes"] as Tab[]).map((t) => (
+        {(
+          [
+            "overview",
+            "findings",
+            "evidence",
+            "timeline",
+            "notes",
+            "comments",
+            "review",
+            "activity",
+          ] as Tab[]
+        ).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -184,6 +206,7 @@ function AssessmentDetail() {
       )}
       {tab === "findings" && (
         <FindingsTab
+          assessmentId={assessment.id}
           findings={assessment.findings}
           onAdd={(f) => addFinding(assessment.id, f)}
           onUpdate={(fid, patch) => updateFinding(assessment.id, fid, patch)}
@@ -220,6 +243,20 @@ function AssessmentDetail() {
           onAdd={(author, body) => addNote(assessment.id, author, body)}
           onDelete={(nid) => deleteNote(assessment.id, nid)}
         />
+      )}
+      {tab === "comments" && (
+        <CommentsPanel
+          assessmentId={assessment.id}
+          entityType="assessment"
+          entityId={assessment.id}
+          title="Assessment discussion"
+        />
+      )}
+      {tab === "review" && <ReviewPanel assessmentId={assessment.id} />}
+      {tab === "activity" && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <ActivityFeed assessmentId={assessment.id} />
+        </div>
       )}
     </main>
   );
@@ -391,11 +428,13 @@ function MetaField({
 const CATEGORIES = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "Other"];
 
 function FindingsTab({
+  assessmentId,
   findings,
   onAdd,
   onUpdate,
   onDelete,
 }: {
+  assessmentId: string;
   findings: Finding[];
   onAdd: (f: Omit<Finding, "id" | "createdAt">) => void;
   onUpdate: (id: string, patch: Partial<Finding>) => void;
@@ -403,6 +442,7 @@ function FindingsTab({
 }) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState<Record<string, boolean>>({});
 
   return (
     <div className="space-y-4">
@@ -457,7 +497,13 @@ function FindingsTab({
                       {f.category}
                     </span>
                     <h4 className="text-sm font-semibold">{f.title}</h4>
-                    <div className="ml-auto flex gap-1">
+                    <div className="ml-auto flex gap-2">
+                      <button
+                        onClick={() => setCommentsOpen((s) => ({ ...s, [f.id]: !s[f.id] }))}
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        💬 {commentsOpen[f.id] ? "Hide" : "Comments"}
+                      </button>
                       <button
                         onClick={() => setEditingId(f.id)}
                         className="text-xs text-muted-foreground hover:text-foreground"
@@ -481,6 +527,16 @@ function FindingsTab({
                       <span className="font-semibold text-foreground/80">Remediation:</span>{" "}
                       {f.remediation}
                     </p>
+                  )}
+                  {commentsOpen[f.id] && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <CommentsPanel
+                        assessmentId={assessmentId}
+                        entityType="finding"
+                        entityId={f.id}
+                        compact
+                      />
+                    </div>
                   )}
                 </>
               )}
