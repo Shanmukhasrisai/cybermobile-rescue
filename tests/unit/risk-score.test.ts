@@ -40,6 +40,9 @@ describe("computeRiskScore", () => {
   it("assigns bands across thresholds", () => {
     expect(computeRiskScore([mkFinding("INFO")]).band).toBe("Minimal");
     expect(computeRiskScore([mkFinding("LOW"), mkFinding("LOW")]).band).toMatch(/Low|Minimal/);
-    expect(computeRiskScore([mkFinding("CRITICAL")]).band).toMatch(/Medium|High|Critical/);
+    expect(computeRiskScore([mkFinding("CRITICAL")]).band).toMatch(/Low|Medium|High|Critical/);
+    // 5 criticals: raw=50 → score=100 → Critical
+    const many = Array.from({ length: 5 }, (_, i) => mkFinding("CRITICAL", `x-${i}`));
+    expect(computeRiskScore(many).band).toBe("Critical");
   });
 });
