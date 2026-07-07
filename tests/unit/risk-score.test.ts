@@ -22,7 +22,7 @@ describe("computeRiskScore", () => {
   });
 
   it("clamps score at 100 (Critical)", () => {
-    const many = Array.from({ length: 20 }, (_, i) => mkFinding("CRITICAL", `c${i}`));
+    const many = Array.from({ length: 20 }, (_, i) => mkFinding("CRITICAL", `c-${i}`));
     const { score, band } = computeRiskScore(many);
     expect(score).toBe(100);
     expect(band).toBe("Critical");
