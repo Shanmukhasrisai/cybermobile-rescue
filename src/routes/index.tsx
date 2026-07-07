@@ -267,6 +267,12 @@ function Dashboard() {
             <Link to="/threat-intel" className="hover:text-foreground">
               Threat Intel
             </Link>
+            <Link to="/activity" className="hover:text-foreground">
+              Activity
+            </Link>
+            <Link to="/notifications" className="hover:text-foreground">
+              Inbox
+            </Link>
           </nav>
         </div>
       </header>
