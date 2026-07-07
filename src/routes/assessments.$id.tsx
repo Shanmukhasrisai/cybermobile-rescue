@@ -16,6 +16,9 @@ import {
   type Severity,
 } from "@/lib/assessments/types";
 import { downloadBlob, findingsToCsv } from "@/lib/assessments/export";
+import { CommentsPanel } from "@/components/collab/comments-panel";
+import { ReviewPanel } from "@/components/collab/review-panel";
+import { ActivityFeed } from "@/components/collab/activity-feed";
 
 export const Route = createFileRoute("/assessments/$id")({
   head: () => ({
@@ -41,7 +44,7 @@ export const Route = createFileRoute("/assessments/$id")({
   component: AssessmentDetail,
 });
 
-type Tab = "overview" | "findings" | "evidence" | "timeline" | "notes";
+type Tab = "overview" | "findings" | "evidence" | "timeline" | "notes" | "comments" | "review" | "activity";
 
 const SEV_STYLES: Record<Severity, string> = {
   CRITICAL: "bg-red-500/15 text-red-300 border-red-500/40",
@@ -157,7 +160,18 @@ function AssessmentDetail() {
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 border-b border-border">
-        {(["overview", "findings", "evidence", "timeline", "notes"] as Tab[]).map((t) => (
+        {(
+          [
+            "overview",
+            "findings",
+            "evidence",
+            "timeline",
+            "notes",
+            "comments",
+            "review",
+            "activity",
+          ] as Tab[]
+        ).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
