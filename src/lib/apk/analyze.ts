@@ -111,7 +111,9 @@ async function bufferToUint8(v: ArrayBuffer | Uint8Array | null): Promise<Uint8A
 }
 
 async function digest(bytes: Uint8Array, algo: "SHA-256" | "SHA-1"): Promise<string> {
-  const buf = await crypto.subtle.digest(algo, bytes);
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const buf = await crypto.subtle.digest(algo, copy.buffer);
   return Array.from(new Uint8Array(buf))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join(":")
