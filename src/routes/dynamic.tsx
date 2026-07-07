@@ -155,7 +155,15 @@ function Donut({
   return (
     <div className="flex items-center gap-4">
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="currentColor" strokeOpacity={0.1} strokeWidth={12} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity={0.1}
+          strokeWidth={12}
+        />
         {segments.map((s) => {
           const len = (s.value / total) * circumference;
           const el = (
@@ -229,7 +237,13 @@ function DynamicWorkspacePage() {
               to="/"
               className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+              >
                 <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
@@ -323,13 +337,7 @@ function DynamicWorkspacePage() {
 
 // ---------- Session banner -------------------------------------------------
 
-function SessionBanner({
-  progress,
-  bySev,
-}: {
-  progress: number;
-  bySev: Record<Severity, number>;
-}) {
+function SessionBanner({ progress, bySev }: { progress: number; bySev: Record<Severity, number> }) {
   const s = DEMO_SESSION;
   return (
     <section className="rounded-xl border border-border bg-gradient-to-br from-card to-card/70 p-5 shadow-sm">
@@ -409,10 +417,22 @@ function OverviewPane() {
         <Panel title="Runtime posture">
           <BarChart
             data={[
-              { label: "Pass", value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "pass").length },
-              { label: "Warn", value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "warn").length },
-              { label: "Fail", value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "fail").length },
-              { label: "Unknown", value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "unknown").length },
+              {
+                label: "Pass",
+                value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "pass").length,
+              },
+              {
+                label: "Warn",
+                value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "warn").length,
+              },
+              {
+                label: "Fail",
+                value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "fail").length,
+              },
+              {
+                label: "Unknown",
+                value: DEMO_RUNTIME_CHECKS.filter((c) => c.status === "unknown").length,
+              },
             ]}
             color="hsl(var(--primary))"
           />
@@ -451,7 +471,9 @@ function DeviceRow({ d }: { d: DemoDevice }) {
           <div className="text-sm font-semibold">{d.name}</div>
           <div className="text-[11px] text-muted-foreground">{d.osVersion}</div>
         </div>
-        <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${stateColor}`}>
+        <span
+          className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${stateColor}`}
+        >
           {d.state}
         </span>
       </div>
@@ -461,11 +483,7 @@ function DeviceRow({ d }: { d: DemoDevice }) {
         <Info label="IP" value={d.ip} />
         <Info
           label={d.platform === "android" ? "Rooted" : "Jailbroken"}
-          value={
-            (d.platform === "android" ? d.rooted : d.jailbroken)
-              ? "yes ⚠"
-              : "no"
-          }
+          value={(d.platform === "android" ? d.rooted : d.jailbroken) ? "yes ⚠" : "no"}
         />
       </dl>
     </li>
@@ -483,13 +501,7 @@ function Info({ label, value }: { label: string; value: string }) {
 
 // ---------- Runtime --------------------------------------------------------
 
-function RuntimePane({
-  checks,
-  findings,
-}: {
-  checks: RuntimeCheck[];
-  findings: RuntimeFinding[];
-}) {
+function RuntimePane({ checks, findings }: { checks: RuntimeCheck[]; findings: RuntimeFinding[] }) {
   return (
     <>
       <Panel title="Runtime checks" subtitle="Simulated posture across the running session">
@@ -515,10 +527,7 @@ function RuntimePane({
       <Panel title={`Runtime findings (${findings.length})`}>
         <div className="space-y-3">
           {findings.map((f) => (
-            <article
-              key={f.id}
-              className="rounded border border-border/60 bg-background p-4"
-            >
+            <article key={f.id} className="rounded border border-border/60 bg-background p-4">
               <header className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[11px] text-muted-foreground">{f.id}</span>
@@ -559,8 +568,18 @@ function NetworkPane({
     <>
       <div className="grid gap-4 md:grid-cols-4">
         <StatCard label="Requests" value={`${transactions.length}`} sub="in current session" />
-        <StatCard label="Cleartext" value={`${cleartext}`} sub="HTTP / total" accent={cleartext > 0 ? "text-red-300" : undefined} />
-        <StatCard label="Errors" value={`${errors}`} sub="HTTP 4xx / 5xx" accent={errors > 0 ? "text-orange-300" : undefined} />
+        <StatCard
+          label="Cleartext"
+          value={`${cleartext}`}
+          sub="HTTP / total"
+          accent={cleartext > 0 ? "text-red-300" : undefined}
+        />
+        <StatCard
+          label="Errors"
+          value={`${errors}`}
+          sub="HTTP 4xx / 5xx"
+          accent={errors > 0 ? "text-orange-300" : undefined}
+        />
         <StatCard label="Data" value={fmtBytes(totalBytes)} sub="in + out" />
       </div>
 
@@ -573,10 +592,26 @@ function NetworkPane({
         <Panel title="Status distribution">
           <Donut
             segments={[
-              { label: "2xx", value: transactions.filter((t) => t.status < 300).length, color: "#34d399" },
-              { label: "3xx", value: transactions.filter((t) => t.status >= 300 && t.status < 400).length, color: "#60a5fa" },
-              { label: "4xx", value: transactions.filter((t) => t.status >= 400 && t.status < 500).length, color: "#fbbf24" },
-              { label: "5xx", value: transactions.filter((t) => t.status >= 500).length, color: "#f87171" },
+              {
+                label: "2xx",
+                value: transactions.filter((t) => t.status < 300).length,
+                color: "#34d399",
+              },
+              {
+                label: "3xx",
+                value: transactions.filter((t) => t.status >= 300 && t.status < 400).length,
+                color: "#60a5fa",
+              },
+              {
+                label: "4xx",
+                value: transactions.filter((t) => t.status >= 400 && t.status < 500).length,
+                color: "#fbbf24",
+              },
+              {
+                label: "5xx",
+                value: transactions.filter((t) => t.status >= 500).length,
+                color: "#f87171",
+              },
             ]}
           />
         </Panel>
@@ -619,7 +654,9 @@ function NetworkPane({
                     <td className="px-2 py-1.5">
                       <span
                         className={
-                          t.scheme === "http" ? "font-mono text-red-300" : "font-mono text-foreground"
+                          t.scheme === "http"
+                            ? "font-mono text-red-300"
+                            : "font-mono text-foreground"
                         }
                       >
                         {t.scheme}://
@@ -871,13 +908,7 @@ function WorkflowPane({
 
 // ---------- Reporting -----------------------------------------------------
 
-function ReportingPane({
-  findings,
-  progress,
-}: {
-  findings: RuntimeFinding[];
-  progress: number;
-}) {
+function ReportingPane({ findings, progress }: { findings: RuntimeFinding[]; progress: number }) {
   const summary = summariseSession({ ...DEMO_SESSION, progress }, findings);
 
   const exportCsv = () =>
@@ -914,11 +945,11 @@ function ReportingPane({
       <Panel title="Executive summary">
         <div className="space-y-3 text-sm">
           <p>
-            The <strong>{DEMO_SESSION.target}</strong> mobile application ({DEMO_SESSION.package}) was
-            assessed on <strong>{DEMO_SESSION.platform}</strong> using an authorized dynamic testing
-            session led by <strong>{DEMO_SESSION.tester}</strong>. Testing exercised authentication,
-            payments, and telemetry flows against a rooted Android device and a jailbroken iOS
-            simulator to evaluate runtime resilience.
+            The <strong>{DEMO_SESSION.target}</strong> mobile application ({DEMO_SESSION.package})
+            was assessed on <strong>{DEMO_SESSION.platform}</strong> using an authorized dynamic
+            testing session led by <strong>{DEMO_SESSION.tester}</strong>. Testing exercised
+            authentication, payments, and telemetry flows against a rooted Android device and a
+            jailbroken iOS simulator to evaluate runtime resilience.
           </p>
           <p>
             The application enforces TLS 1.3 on primary API hosts and applies FLAG_SECURE on
@@ -929,7 +960,10 @@ function ReportingPane({
           <ul className="ml-5 list-disc text-muted-foreground">
             <li>Immediate: pin all API hosts and remove cleartext telemetry.</li>
             <li>Short term: harden root/jailbreak detection with server-side attestation.</li>
-            <li>Medium term: migrate refresh tokens to hardware-backed keystore (StrongBox / Secure Enclave).</li>
+            <li>
+              Medium term: migrate refresh tokens to hardware-backed keystore (StrongBox / Secure
+              Enclave).
+            </li>
           </ul>
         </div>
       </Panel>
@@ -980,9 +1014,7 @@ function Panel({
   className?: string;
 }) {
   return (
-    <section
-      className={`rounded-xl border border-border bg-card p-4 shadow-sm ${className ?? ""}`}
-    >
+    <section className={`rounded-xl border border-border bg-card p-4 shadow-sm ${className ?? ""}`}>
       <header className="mb-3 flex items-baseline justify-between">
         <h3 className="text-sm font-semibold">{title}</h3>
         {subtitle && <span className="text-[11px] text-muted-foreground">{subtitle}</span>}

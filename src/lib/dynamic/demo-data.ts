@@ -12,7 +12,8 @@ import type {
 
 // Deterministic base timestamp so SSR & CSR render identical markup.
 const BASE = new Date("2026-07-07T09:00:00.000Z").getTime();
-const iso = (offsetMinutes: number): string => new Date(BASE + offsetMinutes * 60_000).toISOString();
+const iso = (offsetMinutes: number): string =>
+  new Date(BASE + offsetMinutes * 60_000).toISOString();
 
 export const DEMO_DEVICES: DemoDevice[] = [
   {
@@ -389,30 +390,120 @@ export const DEMO_ENDPOINTS: ApiEndpoint[] = [
 ];
 
 export const DEMO_CHECKLIST: ChecklistItem[] = [
-  { id: "c1", category: "Recon", title: "Enumerate binary metadata (APK/IPA)", done: true, masvs: "MSTG-ARCH-1" },
-  { id: "c2", category: "Recon", title: "Map exported activities and URL schemes", done: true, masvs: "MSTG-PLATFORM-3" },
-  { id: "c3", category: "Storage", title: "Inspect SharedPreferences / Keychain for secrets", done: true, masvs: "MSTG-STORAGE-1" },
-  { id: "c4", category: "Storage", title: "Verify SQLite databases are encrypted", done: false, masvs: "MSTG-STORAGE-2" },
-  { id: "c5", category: "Network", title: "Confirm TLS 1.2+ and forward secrecy", done: true, masvs: "MSTG-NETWORK-3" },
-  { id: "c6", category: "Network", title: "Test SSL pinning bypass with Frida", done: true, masvs: "MSTG-NETWORK-4" },
-  { id: "c7", category: "Network", title: "Intercept and replay privileged requests", done: false, masvs: "MSTG-NETWORK-1" },
-  { id: "c8", category: "Crypto", title: "Detect weak algorithms (MD5, DES, ECB)", done: true, masvs: "MSTG-CRYPTO-4" },
-  { id: "c9", category: "Auth", title: "Session expiry and refresh-token rotation", done: false, masvs: "MSTG-AUTH-7" },
-  { id: "c10", category: "Auth", title: "Biometric fallback bypass attempts", done: false, masvs: "MSTG-AUTH-8" },
-  { id: "c11", category: "Platform", title: "Deep-link and intent handling review", done: true, masvs: "MSTG-PLATFORM-3" },
-  { id: "c12", category: "Resilience", title: "Root/jailbreak detection effectiveness", done: true, masvs: "MSTG-RESILIENCE-1" },
-  { id: "c13", category: "Resilience", title: "Debugger/tamper detection", done: false, masvs: "MSTG-RESILIENCE-2" },
+  {
+    id: "c1",
+    category: "Recon",
+    title: "Enumerate binary metadata (APK/IPA)",
+    done: true,
+    masvs: "MSTG-ARCH-1",
+  },
+  {
+    id: "c2",
+    category: "Recon",
+    title: "Map exported activities and URL schemes",
+    done: true,
+    masvs: "MSTG-PLATFORM-3",
+  },
+  {
+    id: "c3",
+    category: "Storage",
+    title: "Inspect SharedPreferences / Keychain for secrets",
+    done: true,
+    masvs: "MSTG-STORAGE-1",
+  },
+  {
+    id: "c4",
+    category: "Storage",
+    title: "Verify SQLite databases are encrypted",
+    done: false,
+    masvs: "MSTG-STORAGE-2",
+  },
+  {
+    id: "c5",
+    category: "Network",
+    title: "Confirm TLS 1.2+ and forward secrecy",
+    done: true,
+    masvs: "MSTG-NETWORK-3",
+  },
+  {
+    id: "c6",
+    category: "Network",
+    title: "Test SSL pinning bypass with Frida",
+    done: true,
+    masvs: "MSTG-NETWORK-4",
+  },
+  {
+    id: "c7",
+    category: "Network",
+    title: "Intercept and replay privileged requests",
+    done: false,
+    masvs: "MSTG-NETWORK-1",
+  },
+  {
+    id: "c8",
+    category: "Crypto",
+    title: "Detect weak algorithms (MD5, DES, ECB)",
+    done: true,
+    masvs: "MSTG-CRYPTO-4",
+  },
+  {
+    id: "c9",
+    category: "Auth",
+    title: "Session expiry and refresh-token rotation",
+    done: false,
+    masvs: "MSTG-AUTH-7",
+  },
+  {
+    id: "c10",
+    category: "Auth",
+    title: "Biometric fallback bypass attempts",
+    done: false,
+    masvs: "MSTG-AUTH-8",
+  },
+  {
+    id: "c11",
+    category: "Platform",
+    title: "Deep-link and intent handling review",
+    done: true,
+    masvs: "MSTG-PLATFORM-3",
+  },
+  {
+    id: "c12",
+    category: "Resilience",
+    title: "Root/jailbreak detection effectiveness",
+    done: true,
+    masvs: "MSTG-RESILIENCE-1",
+  },
+  {
+    id: "c13",
+    category: "Resilience",
+    title: "Debugger/tamper detection",
+    done: false,
+    masvs: "MSTG-RESILIENCE-2",
+  },
 ];
 
 export const DEMO_TIMELINE: TimelineEvent[] = [
   { ts: iso(-45), kind: "info", message: "Session opened on Pixel 7 API 34 (rooted)." },
-  { ts: iso(-42), kind: "action", message: "Installed target APK com.acme.banking v3.2.1 (build 4127)." },
-  { ts: iso(-38), kind: "action", message: "Attached Frida server 16.4 and loaded pinning-bypass script." },
+  {
+    ts: iso(-42),
+    kind: "action",
+    message: "Installed target APK com.acme.banking v3.2.1 (build 4127).",
+  },
+  {
+    ts: iso(-38),
+    kind: "action",
+    message: "Attached Frida server 16.4 and loaded pinning-bypass script.",
+  },
   { ts: iso(-33), kind: "finding", message: "SSL pinning missing on api-dev.acme.internal." },
   { ts: iso(-30), kind: "evidence", message: "Captured pcap network-01.pcapng (14.2 MB)." },
   { ts: iso(-22), kind: "finding", message: "Cleartext telemetry beacon to metrics.acme.io." },
   { ts: iso(-18), kind: "action", message: "Extracted Keychain items via objection dump." },
-  { ts: iso(-14), kind: "finding", message: "Refresh token stored without hardware-backed protection." },
+  {
+    ts: iso(-14),
+    kind: "finding",
+    message: "Refresh token stored without hardware-backed protection.",
+  },
   { ts: iso(-6), kind: "evidence", message: "Screenshot payment-screen-flag_secure.png captured." },
 ];
 

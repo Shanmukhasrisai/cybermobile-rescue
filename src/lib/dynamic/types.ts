@@ -53,14 +53,7 @@ export interface ApiEndpoint {
 
 export interface ChecklistItem {
   id: string;
-  category:
-    | "Recon"
-    | "Storage"
-    | "Network"
-    | "Crypto"
-    | "Auth"
-    | "Platform"
-    | "Resilience";
+  category: "Recon" | "Storage" | "Network" | "Crypto" | "Auth" | "Platform" | "Resilience";
   title: string;
   done: boolean;
   masvs?: string;
