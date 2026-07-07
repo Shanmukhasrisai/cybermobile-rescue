@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="mb-2 text-sm text-slate-400"><a href="/projects" class="hover:text-cyan-400">← Projects</a></div>
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold">{{ project.name }}</h1>
+    <div class="text-slate-400 text-sm">{{ project.client or '—' }}</div>
+    {% if project.description %}<p class="mt-2 text-slate-300 max-w-2xl">{{ project.description }}</p>{% endif %}
+  </div>
+  {% if user.role != 'viewer' %}
+  <form method="post" action="/projects/{{ project.id }}/delete"
+    onsubmit="return confirm('Delete this project and all its assessments?')">
+    <button class="text-sm text-rose-400 hover:text-rose-300">Delete project</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if user.role != 'viewer' %}
+<form method="post" action="/projects/{{ project.id }}/assessments"
+  class="flex gap-2 mb-6">
+  <input name="title" required placeholder="New assessment title"
+    class="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
+  <button class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4">Add</button>
+</form>
+{% endif %}
+
+<div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
+  {% for a in assessments %}
+  <a href="/assessments/{{ a.id }}" class="flex items-center gap-4 px-4 py-3 hover:bg-slate-900">
+    <div class="flex-1">
+      <div class="font-medium">{{ a.title }}</div>
+      <div class="text-xs text-slate-400">Status: <span class="uppercase">{{ a.status }}</span></div>
+    </div>
+    <div class="text-xs text-slate-500">{{ a.created_at.strftime('%Y-%m-%d') }}</div>
+  </a>
+  {% else %}
+  <div class="p-8 text-center text-slate-500">No assessments yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

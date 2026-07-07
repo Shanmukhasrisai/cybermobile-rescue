@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in — CMPT{% endblock %}
+{% block body %}
+<div class="max-w-sm mx-auto mt-24">
+  <h1 class="text-2xl font-semibold mb-2">Sign in</h1>
+  <p class="text-slate-400 text-sm mb-6">CyberMobilePenTest portal</p>
+  {% if error %}<div class="mb-4 text-sm text-rose-400">{{ error }}</div>{% endif %}
+  <form method="post" action="/login" class="space-y-3">
+    <input name="email" type="email" required placeholder="Email"
+      class="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2"/>
+    <input name="password" type="password" required placeholder="Password"
+      class="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2"/>
+    <button class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-2">Sign in</button>
+  </form>
+</div>
+{% endblock %}

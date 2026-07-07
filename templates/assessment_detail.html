@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set sev_color = {'crit':'bg-rose-600','high':'bg-orange-500','med':'bg-amber-500','low':'bg-emerald-500','info':'bg-sky-500'} %}
+{% block body %}
+<div class="mb-2 text-sm text-slate-400">
+  <a href="/projects/{{ project.id }}" class="hover:text-cyan-400">← {{ project.name }}</a>
+</div>
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold">{{ assessment.title }}</h1>
+    <div class="text-xs text-slate-400 mt-1">Created {{ assessment.created_at.strftime('%Y-%m-%d') }}</div>
+  </div>
+  <div class="flex items-center gap-2">
+    <form method="post" action="/assessments/{{ assessment.id }}/status" class="flex items-center gap-2">
+      <select name="status" class="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-sm">
+        {% for s in statuses %}<option value="{{ s }}" {% if s == assessment.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <button class="text-sm bg-slate-800 hover:bg-slate-700 rounded px-3 py-1">Save</button>
+    </form>
+    <a href="/assessments/{{ assessment.id }}/report" target="_blank"
+       class="text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-1">Report</a>
+  </div>
+</div>
+
+<section class="mb-8">
+  <h2 class="text-lg font-medium mb-3">Findings</h2>
+  {% if user.role != 'viewer' %}
+  <form method="post" action="/assessments/{{ assessment.id }}/findings"
+    class="rounded-lg border border-slate-800 bg-slate-900/60 p-4 mb-4 grid grid-cols-1 md:grid-cols-6 gap-2">
+    <input name="title" required placeholder="Title" class="md:col-span-2 bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
+    <select name="severity" class="bg-slate-950 border border-slate-800 rounded px-2 py-2">
+      {% for s in ['info','low','med','high','crit'] %}<option value="{{ s }}" {% if s=='med' %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <input name="cvss" placeholder="CVSS 0-10" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
+    <input name="cwe" placeholder="CWE" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
+    <input name="owasp" placeholder="OWASP" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
+    <textarea name="description" rows="2" placeholder="Description"
+      class="md:col-span-6 bg-slate-950 border border-slate-800 rounded px-3 py-2"></textarea>
+    <button class="md:col-span-6 justify-self-end bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4 py-2">Add finding</button>
+  </form>
+  {% endif %}
+
+  <div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
+    {% for f in findings %}
+    <div class="p-4">
+      <div class="flex items-start gap-3">
+        <span class="mt-1 text-xs uppercase text-white rounded px-2 py-0.5 {{ sev_color.get(f.severity,'bg-slate-600') }}">{{ f.severity }}</span>
+        <div class="flex-1">
+          <div class="font-medium">{{ f.title }}</div>
+          <div class="text-xs text-slate-400 mt-0.5">
+            {% if f.cvss %}CVSS {{ f.cvss }} · {% endif %}
+            {% if f.cwe %}{{ f.cwe }} · {% endif %}
+            {% if f.owasp %}{{ f.owasp }} · {% endif %}
+            <span class="uppercase">{{ f.status }}</span>
+          </div>
+          {% if f.description %}<p class="text-sm text-slate-300 mt-2 whitespace-pre-wrap">{{ f.description }}</p>{% endif %}
+        </div>
+        {% if user.role != 'viewer' %}
+        <form method="post" action="/findings/{{ f.id }}/delete"
+          onsubmit="return confirm('Delete finding?')">
+          <button class="text-xs text-rose-400 hover:text-rose-300">delete</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-slate-500">No findings yet.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2 class="text-lg font-medium mb-3">Evidence</h2>
+  {% if user.role != 'viewer' %}
+  <form method="post" action="/assessments/{{ assessment.id }}/evidence"
+    enctype="multipart/form-data"
+    class="rounded-lg border border-slate-800 bg-slate-900/60 p-4 mb-4 flex flex-wrap gap-3 items-center">
+    <input type="file" name="file" required class="text-sm"/>
+    <button class="ml-auto bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4 py-2">Upload</button>
+  </form>
+  {% endif %}
+  <div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
+    {% for e in evidence %}
+    <div class="px-4 py-3 flex items-center gap-3 text-sm">
+      <a href="/evidence/{{ e.id }}/download" class="flex-1 hover:text-cyan-400">{{ e.filename }}</a>
+      <span class="text-slate-500 text-xs">{{ e.mime }}</span>
+      <span class="text-slate-500 text-xs">{{ (e.size_bytes / 1024) | round(1) }} KB</span>
+      <span class="text-slate-500 font-mono text-xs">{{ e.sha256[:12] }}…</span>
+      {% if user.role != 'viewer' %}
+      <form method="post" action="/evidence/{{ e.id }}/delete" onsubmit="return confirm('Delete?')">
+        <button class="text-rose-400 hover:text-rose-300 text-xs">delete</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-slate-500">No evidence yet.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
