@@ -9,15 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ThreatIntelRouteImport } from './routes/threat-intel'
+import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as IpaRouteImport } from './routes/ipa'
 import { Route as DynamicRouteImport } from './routes/dynamic'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as ApkRouteImport } from './routes/apk'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
+import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
 import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$id.report'
 
+const ThreatIntelRoute = ThreatIntelRouteImport.update({
+  id: '/threat-intel',
+  path: '/threat-intel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IpaRoute = IpaRouteImport.update({
   id: '/ipa',
   path: '/ipa',
@@ -43,10 +57,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsRoute,
+} as any)
 const AssessmentsIndexRoute = AssessmentsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AssessmentsRoute,
+} as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProjectsRoute,
 } as any)
 const AssessmentsIdRoute = AssessmentsIdRouteImport.update({
   id: '/$id',
@@ -65,8 +89,12 @@ export interface FileRoutesByFullPath {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/projects': typeof ProjectsRouteWithChildren
+  '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/projects/$id': typeof ProjectsIdRoute
   '/assessments/': typeof AssessmentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesByTo {
@@ -74,8 +102,11 @@ export interface FileRoutesByTo {
   '/apk': typeof ApkRoute
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/projects/$id': typeof ProjectsIdRoute
   '/assessments': typeof AssessmentsIndexRoute
+  '/projects': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesById {
@@ -85,8 +116,12 @@ export interface FileRoutesById {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/projects': typeof ProjectsRouteWithChildren
+  '/threat-intel': typeof ThreatIntelRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/projects/$id': typeof ProjectsIdRoute
   '/assessments/': typeof AssessmentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRouteTypes {
@@ -97,8 +132,12 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/dynamic'
     | '/ipa'
+    | '/projects'
+    | '/threat-intel'
     | '/assessments/$id'
+    | '/projects/$id'
     | '/assessments/'
+    | '/projects/'
     | '/assessments/$id/report'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -106,8 +145,11 @@ export interface FileRouteTypes {
     | '/apk'
     | '/dynamic'
     | '/ipa'
+    | '/threat-intel'
     | '/assessments/$id'
+    | '/projects/$id'
     | '/assessments'
+    | '/projects'
     | '/assessments/$id/report'
   id:
     | '__root__'
@@ -116,8 +158,12 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/dynamic'
     | '/ipa'
+    | '/projects'
+    | '/threat-intel'
     | '/assessments/$id'
+    | '/projects/$id'
     | '/assessments/'
+    | '/projects/'
     | '/assessments/$id/report'
   fileRoutesById: FileRoutesById
 }
@@ -127,10 +173,26 @@ export interface RootRouteChildren {
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
   DynamicRoute: typeof DynamicRoute
   IpaRoute: typeof IpaRoute
+  ProjectsRoute: typeof ProjectsRouteWithChildren
+  ThreatIntelRoute: typeof ThreatIntelRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/threat-intel': {
+      id: '/threat-intel'
+      path: '/threat-intel'
+      fullPath: '/threat-intel'
+      preLoaderRoute: typeof ThreatIntelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ipa': {
       id: '/ipa'
       path: '/ipa'
@@ -166,12 +228,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/': {
+      id: '/projects/'
+      path: '/'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof ProjectsRoute
+    }
     '/assessments/': {
       id: '/assessments/'
       path: '/'
       fullPath: '/assessments/'
       preLoaderRoute: typeof AssessmentsIndexRouteImport
       parentRoute: typeof AssessmentsRoute
+    }
+    '/projects/$id': {
+      id: '/projects/$id'
+      path: '/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof ProjectsRoute
     }
     '/assessments/$id': {
       id: '/assessments/$id'
@@ -216,12 +292,28 @@ const AssessmentsRouteWithChildren = AssessmentsRoute._addFileChildren(
   AssessmentsRouteChildren,
 )
 
+interface ProjectsRouteChildren {
+  ProjectsIdRoute: typeof ProjectsIdRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
+}
+
+const ProjectsRouteChildren: ProjectsRouteChildren = {
+  ProjectsIdRoute: ProjectsIdRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
+}
+
+const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
+  ProjectsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
   DynamicRoute: DynamicRoute,
   IpaRoute: IpaRoute,
+  ProjectsRoute: ProjectsRouteWithChildren,
+  ThreatIntelRoute: ThreatIntelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
