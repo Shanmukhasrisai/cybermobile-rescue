@@ -83,7 +83,6 @@ export async function recordMigration(
 // Best-effort background write — logs but never throws to the caller.
 export function bgSync(op: () => Promise<void>): void {
   void op().catch((err) => {
-    // eslint-disable-next-line no-console
     console.error("[backend sync] failed", err);
   });
 }

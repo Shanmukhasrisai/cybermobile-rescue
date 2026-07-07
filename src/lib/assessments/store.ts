@@ -70,7 +70,6 @@ async function hydrateFromRemote(userId: string) {
     const remote = await fetchEntities<Assessment>("assessments", userId);
     state = { assessments: remote, loading: false };
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.error("[assessments] fetch failed", err);
     state = { assessments: [], loading: false };
   }

@@ -130,7 +130,6 @@ async function hydrateFromRemote(userId: string) {
     ]);
     state = { ...meta, projects, loading: false };
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.error("[projects] fetch failed", err);
     state = { ...empty };
   }
