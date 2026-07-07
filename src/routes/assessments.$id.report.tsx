@@ -272,9 +272,135 @@ function ReportPage() {
           </section>
         )}
 
+        {/* Compliance & mapping matrices */}
+        <section>
+          <h2 className="text-xl font-semibold">OWASP Mobile Top 10 Coverage</h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
+            {bundle.top10Coverage.map((row) => (
+              <div key={row.id} className="rounded-lg border border-border p-3 text-center">
+                <p className="font-mono text-xs text-muted-foreground">{row.id}</p>
+                <p className="mt-1 text-xs">{row.name}</p>
+                <p className={`mt-2 text-2xl font-semibold ${row.count > 0 ? "text-primary" : "text-muted-foreground"}`}>{row.count}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-2">
+          <div>
+            <h2 className="text-xl font-semibold">OWASP MASVS</h2>
+            {bundle.masvsCoverage.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">No MASVS-mapped findings.</p>
+            ) : (
+              <table className="mt-3 w-full text-sm">
+                <thead className="text-xs uppercase text-muted-foreground">
+                  <tr><th className="text-left">Control</th><th className="text-right">Findings</th></tr>
+                </thead>
+                <tbody>
+                  {bundle.masvsCoverage.map((r) => (
+                    <tr key={r.control} className="border-t border-border/60"><td className="py-1">{r.control}</td><td className="py-1 text-right">{r.count}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">MITRE Mobile ATT&amp;CK</h2>
+            {bundle.mitreCoverage.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">No ATT&amp;CK-mapped findings.</p>
+            ) : (
+              <table className="mt-3 w-full text-sm">
+                <thead className="text-xs uppercase text-muted-foreground">
+                  <tr><th className="text-left">Technique</th><th className="text-right">Findings</th></tr>
+                </thead>
+                <tbody>
+                  {bundle.mitreCoverage.map((r) => (
+                    <tr key={r.technique} className="border-t border-border/60"><td className="py-1 font-mono text-xs">{r.technique}</td><td className="py-1 text-right">{r.count}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">CWE Mapping</h2>
+          {bundle.cweCoverage.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">No CWE-mapped findings.</p>
+          ) : (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {bundle.cweCoverage.map((r) => (
+                <span key={r.cwe} className="rounded border border-border px-2 py-1 text-xs font-mono">{r.cwe} · {r.count}</span>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">CVSS Summary</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <MetricCard label="Findings" value={String(assessment.findings.length)} />
+            <MetricCard label="CVSS avg" value={bundle.cvssAverage.toFixed(1)} />
+            <MetricCard label="CVSS peak" value={bundle.cvssHighest.toFixed(1)} />
+            <MetricCard label="Risk band" value={risk.band} />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">Remediation Roadmap</h2>
+          {bundle.remediationRoadmap.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Nothing to remediate — no findings recorded.</p>
+          ) : (
+            <table className="mt-3 w-full text-sm">
+              <thead className="text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="text-left">Priority</th>
+                  <th className="text-left">Severity</th>
+                  <th className="text-left">Category</th>
+                  <th className="text-left">Finding</th>
+                  <th className="text-left">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bundle.remediationRoadmap.map((r, i) => (
+                  <tr key={i} className="border-t border-border/60 align-top">
+                    <td className="py-2">P{r.priority} · {r.label}</td>
+                    <td className="py-2"><span className="rounded px-2 py-0.5 text-xs font-semibold" style={{ background: `${SEV_COLOR[r.severity]}22`, color: SEV_COLOR[r.severity] }}>{r.severity}</span></td>
+                    <td className="py-2 font-mono text-xs">{r.category}</td>
+                    <td className="py-2">{r.title}</td>
+                    <td className="py-2 text-xs text-muted-foreground">{r.action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">Framework Reference</h2>
+          <p className="mt-2 text-xs text-muted-foreground">Mapping key used by this report:</p>
+          <table className="mt-3 w-full text-xs">
+            <thead className="uppercase text-muted-foreground">
+              <tr><th className="text-left">Top 10</th><th className="text-left">Name</th><th className="text-left">MASVS</th><th className="text-left">CWE</th><th className="text-left">ATT&amp;CK</th></tr>
+            </thead>
+            <tbody>
+              {Object.keys(OWASP_MOBILE_TOP_10_NAMES).map((k) => (
+                <tr key={k} className="border-t border-border/60">
+                  <td className="py-1 font-mono">{k}</td>
+                  <td className="py-1">{OWASP_MOBILE_TOP_10_NAMES[k]}</td>
+                  <td className="py-1 font-mono">{CATEGORY_MAP[k]?.masvs.join(", ")}</td>
+                  <td className="py-1 font-mono">{CATEGORY_MAP[k]?.cwe.join(", ")}</td>
+                  <td className="py-1 font-mono">{CATEGORY_MAP[k]?.mitre.join(", ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
         <footer className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          Generated by CyberMobilePenTest · Aligned with OWASP MASVS · Confidential
+          Generated by CyberMobilePenTest · Aligned with OWASP MASVS &amp; Mobile Top 10 · CONFIDENTIAL
         </footer>
+
       </article>
     </>
   );
