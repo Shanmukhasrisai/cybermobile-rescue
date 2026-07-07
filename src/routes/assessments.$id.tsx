@@ -235,6 +235,20 @@ function AssessmentDetail() {
           onDelete={(nid) => deleteNote(assessment.id, nid)}
         />
       )}
+      {tab === "comments" && (
+        <CommentsPanel
+          assessmentId={assessment.id}
+          entityType="assessment"
+          entityId={assessment.id}
+          title="Assessment discussion"
+        />
+      )}
+      {tab === "review" && <ReviewPanel assessmentId={assessment.id} />}
+      {tab === "activity" && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <ActivityFeed assessmentId={assessment.id} />
+        </div>
+      )}
     </main>
   );
 }
