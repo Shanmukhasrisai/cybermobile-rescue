@@ -198,7 +198,10 @@ function IpaAnalysisPage() {
                     ["overview", "Overview"],
                     ["plist", "Info.plist"],
                     ["ats", "ATS"],
-                    ["urlschemes", `URL Schemes (${analysis.urlTypes.reduce((n, u) => n + u.schemes.length, 0)})`],
+                    [
+                      "urlschemes",
+                      `URL Schemes (${analysis.urlTypes.reduce((n, u) => n + u.schemes.length, 0)})`,
+                    ],
                     ["entitlements", `Entitlements (${Object.keys(analysis.entitlements).length})`],
                     ["privacy", `Privacy (${analysis.privacyDescriptions.length})`],
                     ["frameworks", `Frameworks (${analysis.frameworks.length})`],
@@ -499,8 +502,8 @@ function ProvisioningTab({ a }: { a: IpaAnalysis }) {
   if (!p.present)
     return (
       <p className="text-sm text-muted-foreground">
-        No embedded.mobileprovision found (App Store distributions are re-signed by Apple and do
-        not carry one).
+        No embedded.mobileprovision found (App Store distributions are re-signed by Apple and do not
+        carry one).
       </p>
     );
   return (
@@ -515,11 +518,7 @@ function ProvisioningTab({ a }: { a: IpaAnalysis }) {
         <KV label="Created" value={p.creationDate ?? "—"} />
         <KV
           label="Expires"
-          value={
-            p.expirationDate
-              ? `${p.expirationDate}${p.expired ? " ⚠ expired" : ""}`
-              : "—"
-          }
+          value={p.expirationDate ? `${p.expirationDate}${p.expired ? " ⚠ expired" : ""}` : "—"}
         />
         <KV
           label="Distribution"
@@ -551,7 +550,10 @@ function ProvisioningTab({ a }: { a: IpaAnalysis }) {
                     {fmtBytes(c.sizeBytes)}
                   </span>
                 </div>
-                <KV label="SHA-256" value={<code className="font-mono text-[11px]">{c.sha256}</code>} />
+                <KV
+                  label="SHA-256"
+                  value={<code className="font-mono text-[11px]">{c.sha256}</code>}
+                />
                 <KV label="SHA-1" value={<code className="font-mono text-[11px]">{c.sha1}</code>} />
               </div>
             ))}

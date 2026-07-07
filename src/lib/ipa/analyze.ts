@@ -45,11 +45,7 @@ function toUint8(v: unknown): Uint8Array | null {
   if (v instanceof Uint8Array) return v;
   if (v instanceof ArrayBuffer) return new Uint8Array(v);
   // Node Buffer polyfill instances are Uint8Array subclasses; also handle {type:'Buffer', data:[]}
-  if (
-    isRecord(v) &&
-    v.type === "Buffer" &&
-    Array.isArray((v as { data: unknown }).data)
-  ) {
+  if (isRecord(v) && v.type === "Buffer" && Array.isArray((v as { data: unknown }).data)) {
     return new Uint8Array((v as { data: number[] }).data);
   }
   return null;
@@ -78,9 +74,10 @@ function parseAts(info: Record<string, unknown>): IpaAts {
         allowsInsecureHTTPLoads: asBool(val.NSExceptionAllowsInsecureHTTPLoads),
         includesSubdomains: asBool(val.NSIncludesSubdomains),
         minimumTLSVersion: asString(val.NSExceptionMinimumTLSVersion),
-        requiresForwardSecrecy: val.NSExceptionRequiresForwardSecrecy === undefined
-          ? undefined
-          : asBool(val.NSExceptionRequiresForwardSecrecy, true),
+        requiresForwardSecrecy:
+          val.NSExceptionRequiresForwardSecrecy === undefined
+            ? undefined
+            : asBool(val.NSExceptionRequiresForwardSecrecy, true),
         requiresCertificateTransparency: asBool(val.NSRequiresCertificateTransparency),
       });
     }
@@ -133,7 +130,7 @@ function toPlistXml(info: Record<string, unknown>): string {
         ? `${indent}<integer>${v}</integer>`
         : `${indent}<real>${v}</real>`;
     if (typeof v === "string")
-      return `${indent}<string>${v.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c] ?? c))}</string>`;
+      return `${indent}<string>${v.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c] ?? c)}</string>`;
     if (v instanceof Date) return `${indent}<date>${v.toISOString()}</date>`;
     if (toUint8(v)) return `${indent}<data>${toUint8(v)!.byteLength} bytes</data>`;
     if (Array.isArray(v))
@@ -295,7 +292,8 @@ function generateFindings(a: Omit<IpaAnalysis, "findings">): IpaFinding[] {
 
   // URL scheme hijacking
   const schemeCounts = new Map<string, number>();
-  for (const u of a.urlTypes) for (const s of u.schemes) schemeCounts.set(s, (schemeCounts.get(s) ?? 0) + 1);
+  for (const u of a.urlTypes)
+    for (const s of u.schemes) schemeCounts.set(s, (schemeCounts.get(s) ?? 0) + 1);
   const hijackable = [...schemeCounts.keys()].filter(
     (s) => COMMON_HIJACKABLE_SCHEMES.has(s.toLowerCase()) || s.length <= 3,
   );
@@ -457,14 +455,13 @@ async function listFrameworks(parser: ZipLike): Promise<IpaFramework[]> {
 }
 
 async function hasCodeSignature(parser: ZipLike): Promise<boolean> {
-  const entries = await parser.getEntries([
-    /Payload\/[^/]+\.app\/_CodeSignature\/CodeResources$/i,
-  ]);
+  const entries = await parser.getEntries([/Payload\/[^/]+\.app\/_CodeSignature\/CodeResources$/i]);
   return Object.keys(entries).length > 0;
 }
 
 async function extractCertificates(raw: unknown): Promise<IpaCertificate[]> {
-  const list = isRecord(raw) && Array.isArray(raw.DeveloperCertificates) ? raw.DeveloperCertificates : [];
+  const list =
+    isRecord(raw) && Array.isArray(raw.DeveloperCertificates) ? raw.DeveloperCertificates : [];
   const out: IpaCertificate[] = [];
   for (let i = 0; i < list.length; i++) {
     const bytes = toUint8(list[i]);
