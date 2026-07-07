@@ -62,11 +62,15 @@ def build() -> argparse.ArgumentParser:
     sub.add_parser("init", help="Create/upgrade schema").set_defaults(fn=cmd_init)
 
     u = sub.add_parser("user", help="User management").add_subparsers(dest="ucmd", required=True)
-    ua = u.add_parser("add"); ua.add_argument("--email"); ua.add_argument("--password")
+    ua = u.add_parser("add")
+    ua.add_argument("--email")
+    ua.add_argument("--password")
     ua.add_argument("--role", choices=["admin", "tester", "viewer"], default="tester")
     ua.set_defaults(fn=cmd_user_add)
     u.add_parser("list").set_defaults(fn=cmd_user_list)
-    up = u.add_parser("passwd"); up.add_argument("email"); up.add_argument("--password")
+    up = u.add_parser("passwd")
+    up.add_argument("email")
+    up.add_argument("--password")
     up.set_defaults(fn=cmd_user_passwd)
 
     p = sub.add_parser("project").add_subparsers(dest="pcmd", required=True)
