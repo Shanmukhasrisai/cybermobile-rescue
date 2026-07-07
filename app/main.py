@@ -19,10 +19,17 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 @app.on_event("startup")
 def _startup() -> None:
-    try:
-        db.init_schema()
-    except Exception as exc:  # noqa: BLE001 — surface DB errors but don't crash on cold-start reload
-        print(f"[cmpt] schema init failed: {exc}")
+    # Fire-and-forget schema bootstrap so the app boots even when Postgres
+    # is temporarily unreachable (dev sandboxes, container startup races).
+    import threading
+
+    def _init() -> None:
+        try:
+            db.init_schema()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[cmpt] schema init deferred: {exc}")
+
+    threading.Thread(target=_init, daemon=True).start()
 
 
 def _ctx(request: Request, **extra: object) -> dict[str, object]:
