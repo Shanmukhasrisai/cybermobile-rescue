@@ -5,7 +5,7 @@
   "description": "Python + Bash portal. See README.md. package.json is a stub for the Lovable sandbox harness.",
   "scripts": {
     "dev": "python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8080",
-    "build": "python3 -m compileall -q app",
-    "build:dev": "python3 -m compileall -q app"
+    "build": "python3 -m compileall -q app && mkdir -p dist && cp static/index.html dist/index.html",
+    "build:dev": "python3 -m compileall -q app && mkdir -p dist && cp static/index.html dist/index.html"
   }
 }
