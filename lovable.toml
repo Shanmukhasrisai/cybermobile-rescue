@@ -1,0 +1,4 @@
+[run]
+dev = "./.lovable-dev.sh"
+"build:dev" = "python3 -m compileall -q app"
+build = "python3 -m compileall -q app"

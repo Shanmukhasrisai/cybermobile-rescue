@@ -17,10 +17,12 @@ def get_pool() -> ConnectionPool:
     if _pool is None:
         _pool = ConnectionPool(
             conninfo=settings.database_url,
-            min_size=1,
+            min_size=0,
             max_size=10,
+            open=False,
             kwargs={"row_factory": dict_row},
         )
+        _pool.open(wait=False)
     return _pool
 
 
