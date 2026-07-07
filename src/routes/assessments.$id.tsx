@@ -198,6 +198,7 @@ function AssessmentDetail() {
       )}
       {tab === "findings" && (
         <FindingsTab
+          assessmentId={assessment.id}
           findings={assessment.findings}
           onAdd={(f) => addFinding(assessment.id, f)}
           onUpdate={(fid, patch) => updateFinding(assessment.id, fid, patch)}
