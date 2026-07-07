@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
+import { Route as ApkRouteImport } from './routes/apk'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
 import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
@@ -18,6 +19,11 @@ import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$i
 const AssessmentsRoute = AssessmentsRouteImport.update({
   id: '/assessments',
   path: '/assessments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApkRoute = ApkRouteImport.update({
+  id: '/apk',
+  path: '/apk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -43,6 +49,7 @@ const AssessmentsIdReportRoute = AssessmentsIdReportRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/apk': typeof ApkRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments': typeof AssessmentsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
@@ -57,6 +65,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/apk': typeof ApkRoute
   '/assessments': typeof AssessmentsRouteWithChildren
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
@@ -66,15 +75,22 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/apk'
     | '/assessments'
     | '/assessments/$id'
     | '/assessments/'
     | '/assessments/$id/report'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assessments/$id' | '/assessments' | '/assessments/$id/report'
+  to:
+    | '/'
+    | '/apk'
+    | '/assessments/$id'
+    | '/assessments'
+    | '/assessments/$id/report'
   id:
     | '__root__'
     | '/'
+    | '/apk'
     | '/assessments'
     | '/assessments/$id'
     | '/assessments/'
@@ -83,6 +99,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApkRoute: typeof ApkRoute
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
 }
 
@@ -93,6 +110,13 @@ declare module '@tanstack/react-router' {
       path: '/assessments'
       fullPath: '/assessments'
       preLoaderRoute: typeof AssessmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apk': {
+      id: '/apk'
+      path: '/apk'
+      fullPath: '/apk'
+      preLoaderRoute: typeof ApkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -154,6 +178,7 @@ const AssessmentsRouteWithChildren = AssessmentsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
 }
 export const routeTree = rootRouteImport

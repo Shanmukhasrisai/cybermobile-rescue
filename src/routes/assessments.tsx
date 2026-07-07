@@ -34,6 +34,9 @@ function AssessmentsLayout() {
             <Link to="/" className="hover:text-foreground">
               Dashboard
             </Link>
+            <Link to="/apk" className="hover:text-foreground">
+              APK Analysis
+            </Link>
             <Link
               to="/assessments"
               className="hover:text-foreground"
