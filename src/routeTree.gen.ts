@@ -81,12 +81,7 @@ export interface FileRouteTypes {
     | '/assessments/'
     | '/assessments/$id/report'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/apk'
-    | '/assessments/$id'
-    | '/assessments'
-    | '/assessments/$id/report'
+  to: '/' | '/apk' | '/assessments/$id' | '/assessments' | '/assessments/$id/report'
   id:
     | '__root__'
     | '/'
