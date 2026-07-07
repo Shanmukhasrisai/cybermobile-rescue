@@ -264,6 +264,9 @@ function Dashboard() {
             <Link to="/projects" className="hover:text-foreground">
               Projects
             </Link>
+            <Link to="/evidence" className="hover:text-foreground">
+              Evidence
+            </Link>
             <Link to="/threat-intel" className="hover:text-foreground">
               Threat Intel
             </Link>
