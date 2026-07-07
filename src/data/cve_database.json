@@ -142,7 +142,10 @@
       "affected_versions": ["<=16.1.4"],
       "detection_signature": "sh -c",
       "remediation": "Sanitize commands before execution",
-      "references": ["https://frida.re/", "https://owasp.org/www-community/attacks/Command_Injection"]
+      "references": [
+        "https://frida.re/",
+        "https://owasp.org/www-community/attacks/Command_Injection"
+      ]
     },
     {
       "cve_id": "CVE-2023-40477",
@@ -154,7 +157,9 @@
       "affected_versions": ["<=1.7"],
       "detection_signature": "AES/ECB",
       "remediation": "Switch to AES/CBC with random IV",
-      "references": ["https://owasp.org/www-community/vulnerabilities/Use_of_a_Broken_or_Risky_Cryptographic_Algorithm"]
+      "references": [
+        "https://owasp.org/www-community/vulnerabilities/Use_of_a_Broken_or_Risky_Cryptographic_Algorithm"
+      ]
     },
     {
       "cve_id": "CVE-2024-21626",
@@ -166,7 +171,9 @@
       "affected_versions": ["all"],
       "detection_signature": "const val JWT_SECRET",
       "remediation": "Use secrets manager or environment variables",
-      "references": ["https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_cryptographic_key"]
+      "references": [
+        "https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_cryptographic_key"
+      ]
     },
     {
       "cve_id": "CVE-2024-23225",

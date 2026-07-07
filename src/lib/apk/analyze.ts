@@ -151,7 +151,9 @@ async function extractSignatures(parser: FullApkParser): Promise<ApkSignature[]>
 
 function renderManifestXml(m: RawManifest): string {
   const app = m.application ?? {};
-  const perms = (m.usesPermissions ?? []).map((p) => `  <uses-permission android:name="${p.name}" />`).join("\n");
+  const perms = (m.usesPermissions ?? [])
+    .map((p) => `  <uses-permission android:name="${p.name}" />`)
+    .join("\n");
   const comp = (label: string, list: RawComponent[] = []) =>
     list
       .map((c) => {
@@ -165,8 +167,12 @@ function renderManifestXml(m: RawManifest): string {
         if (!c.intentFilters || c.intentFilters.length === 0) return `    <${label} ${attrs} />`;
         const filters = c.intentFilters
           .map((f) => {
-            const actions = (f.actions ?? []).map((a) => `        <action android:name="${a.name}" />`).join("\n");
-            const cats = (f.categories ?? []).map((a) => `        <category android:name="${a.name}" />`).join("\n");
+            const actions = (f.actions ?? [])
+              .map((a) => `        <action android:name="${a.name}" />`)
+              .join("\n");
+            const cats = (f.categories ?? [])
+              .map((a) => `        <category android:name="${a.name}" />`)
+              .join("\n");
             const data = (f.data ?? [])
               .map(
                 (d) =>
@@ -188,7 +194,9 @@ function renderManifestXml(m: RawManifest): string {
     app.label ? `android:label="${app.label}"` : "",
     typeof app.allowBackup === "boolean" ? `android:allowBackup="${app.allowBackup}"` : "",
     typeof app.debuggable === "boolean" ? `android:debuggable="${app.debuggable}"` : "",
-    typeof app.usesCleartextTraffic === "boolean" ? `android:usesCleartextTraffic="${app.usesCleartextTraffic}"` : "",
+    typeof app.usesCleartextTraffic === "boolean"
+      ? `android:usesCleartextTraffic="${app.usesCleartextTraffic}"`
+      : "",
     app.networkSecurityConfig ? `android:networkSecurityConfig="${app.networkSecurityConfig}"` : "",
   ]
     .filter(Boolean)
@@ -236,8 +244,8 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
       mkFinding(
         "Application is debuggable",
         "HIGH",
-        "android:debuggable=\"true\" enables JDWP attachment and arbitrary code inspection at runtime; must never ship in a release build.",
-        "AndroidManifest.xml: <application android:debuggable=\"true\">",
+        'android:debuggable="true" enables JDWP attachment and arbitrary code inspection at runtime; must never ship in a release build.',
+        'AndroidManifest.xml: <application android:debuggable="true">',
         "Remove android:debuggable or set it to false in release builds; rely on debug build variants.",
         {
           masvs: ["MSTG-RESILIENCE-2", "MSTG-CODE-2"],
@@ -254,9 +262,9 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
       mkFinding(
         "ADB backup allowed (allowBackup=true)",
         "MEDIUM",
-        "android:allowBackup=\"true\" lets adb backup extract private app data on debug-enabled devices, leaking secrets and PII.",
-        "AndroidManifest.xml: <application android:allowBackup=\"true\">",
-        "Set android:allowBackup=\"false\" or configure a strict backup rules file (android:fullBackupContent).",
+        'android:allowBackup="true" lets adb backup extract private app data on debug-enabled devices, leaking secrets and PII.',
+        'AndroidManifest.xml: <application android:allowBackup="true">',
+        'Set android:allowBackup="false" or configure a strict backup rules file (android:fullBackupContent).',
         {
           masvs: ["MSTG-STORAGE-8"],
           owaspMobileTop10: ["M9"],
@@ -272,9 +280,9 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
       mkFinding(
         "Cleartext traffic allowed",
         "HIGH",
-        "android:usesCleartextTraffic=\"true\" permits plaintext HTTP, exposing session tokens and PII to network attackers.",
-        "AndroidManifest.xml: <application android:usesCleartextTraffic=\"true\">",
-        "Set to false and enforce HTTPS via a Network Security Configuration with cleartextTrafficPermitted=\"false\".",
+        'android:usesCleartextTraffic="true" permits plaintext HTTP, exposing session tokens and PII to network attackers.',
+        'AndroidManifest.xml: <application android:usesCleartextTraffic="true">',
+        'Set to false and enforce HTTPS via a Network Security Configuration with cleartextTrafficPermitted="false".',
         {
           masvs: ["MSTG-NETWORK-2", "MSTG-NETWORK-3"],
           owaspMobileTop10: ["M5"],
@@ -292,7 +300,7 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
         "LOW",
         "Without a networkSecurityConfig the app relies on platform defaults, missing an opportunity to pin certificates and forbid cleartext explicitly.",
         "AndroidManifest.xml: android:networkSecurityConfig attribute missing",
-        "Add res/xml/network_security_config.xml with base-config cleartextTrafficPermitted=\"false\" and pin critical hosts.",
+        'Add res/xml/network_security_config.xml with base-config cleartextTrafficPermitted="false" and pin critical hosts.',
         {
           masvs: ["MSTG-NETWORK-3", "MSTG-NETWORK-4"],
           owaspMobileTop10: ["M5"],
@@ -372,7 +380,7 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
           "CRITICAL",
           "An exported provider without permission lets any app read or write the app's stored data.",
           `AndroidManifest.xml: <provider android:name="${p.name}" android:exported="true">`,
-          "Set android:exported=\"false\" or require a signature-level android:readPermission/writePermission.",
+          'Set android:exported="false" or require a signature-level android:readPermission/writePermission.',
           {
             masvs: ["MSTG-PLATFORM-4", "MSTG-STORAGE-2"],
             owaspMobileTop10: ["M9"],
@@ -403,15 +411,19 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
   }
 
   if (a.deepLinks.length > 0) {
-    const unverified = a.deepLinks.filter((d) => d.scheme === "http" || d.scheme === "https").filter((d) => !d.autoVerify);
+    const unverified = a.deepLinks
+      .filter((d) => d.scheme === "http" || d.scheme === "https")
+      .filter((d) => !d.autoVerify);
     if (unverified.length > 0) {
       out.push(
         mkFinding(
           "Web deep links without android:autoVerify",
           "MEDIUM",
           "http(s) deep links without autoVerify can be hijacked by any other app that declares the same intent-filter.",
-          unverified.map((d) => `${d.component}: ${d.scheme}://${d.host ?? ""}${d.path ?? ""}`).join("; "),
-          "Add android:autoVerify=\"true\" to the intent-filter and publish a valid /.well-known/assetlinks.json.",
+          unverified
+            .map((d) => `${d.component}: ${d.scheme}://${d.host ?? ""}${d.path ?? ""}`)
+            .join("; "),
+          'Add android:autoVerify="true" to the intent-filter and publish a valid /.well-known/assetlinks.json.',
           {
             masvs: ["MSTG-PLATFORM-3"],
             owaspMobileTop10: ["M8"],
@@ -449,7 +461,10 @@ function generateFindings(a: Omit<ApkAnalysis, "findings">): ApkFinding[] {
 export async function analyzeApk(file: File): Promise<ApkAnalysis> {
   counter = 0;
   const parser = new FullApkParser(file);
-  const raw = (await parser.parse()) as RawManifest & { application?: RawApplication; icon?: string };
+  const raw = (await parser.parse()) as RawManifest & {
+    application?: RawApplication;
+    icon?: string;
+  };
 
   const activities = (raw.application?.activities ?? []).map(mapComponent);
   const services = (raw.application?.services ?? []).map(mapComponent);
@@ -474,7 +489,8 @@ export async function analyzeApk(file: File): Promise<ApkAnalysis> {
     application: {
       debuggable: app.debuggable === true,
       allowBackup: app.allowBackup !== false, // Android default is true
-      usesCleartextTraffic: typeof app.usesCleartextTraffic === "boolean" ? app.usesCleartextTraffic : null,
+      usesCleartextTraffic:
+        typeof app.usesCleartextTraffic === "boolean" ? app.usesCleartextTraffic : null,
       networkSecurityConfig: app.networkSecurityConfig,
       theme: app.theme,
       icon: app.icon,

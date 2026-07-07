@@ -35,7 +35,9 @@ const SEV_STYLES: Record<Severity, string> = {
 
 function SeverityBadge({ level }: { level: Severity }) {
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide ${SEV_STYLES[level]}`}>
+    <span
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide ${SEV_STYLES[level]}`}
+    >
       {level}
     </span>
   );
@@ -87,21 +89,38 @@ function ApkAnalysisPage() {
       <header className="border-b border-border bg-card/50 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <Link to="/" className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+            <Link
+              to="/"
+              className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+              >
                 <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
             </Link>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">APK Static Analysis</h1>
-              <p className="text-xs text-muted-foreground">Offline manifest, component, and signature audit</p>
+              <p className="text-xs text-muted-foreground">
+                Offline manifest, component, and signature audit
+              </p>
             </div>
           </div>
           <nav className="flex gap-6 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Dashboard</Link>
-            <Link to="/assessments" className="hover:text-foreground">Assessments</Link>
-            <Link to="/apk" className="text-foreground font-medium">APK Analysis</Link>
+            <Link to="/" className="hover:text-foreground">
+              Dashboard
+            </Link>
+            <Link to="/assessments" className="hover:text-foreground">
+              Assessments
+            </Link>
+            <Link to="/apk" className="text-foreground font-medium">
+              APK Analysis
+            </Link>
           </nav>
         </div>
       </header>
@@ -143,7 +162,8 @@ function ApkAnalysisPage() {
           </div>
           {file && (
             <p className="mt-4 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{file.name}</span> · {fmtBytes(file.size)}
+              <span className="font-medium text-foreground">{file.name}</span> ·{" "}
+              {fmtBytes(file.size)}
             </p>
           )}
           {error && (
@@ -174,7 +194,9 @@ function ApkAnalysisPage() {
                     key={key}
                     onClick={() => setTab(key)}
                     className={`rounded-md px-3 py-1.5 transition ${
-                      tab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      tab === key
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {label}
@@ -196,8 +218,9 @@ function ApkAnalysisPage() {
 
         {!analysis && !busy && (
           <section className="rounded-xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
-            Upload an APK to see package info, permissions, exported components, deep links, signature, and
-            auto-generated findings mapped to OWASP MASVS, Mobile Top 10, CWE, and MITRE Mobile ATT&CK.
+            Upload an APK to see package info, permissions, exported components, deep links,
+            signature, and auto-generated findings mapped to OWASP MASVS, Mobile Top 10, CWE, and
+            MITRE Mobile ATT&CK.
           </section>
         )}
       </main>
@@ -229,7 +252,9 @@ function SummaryCards({ a }: { a: ApkAnalysis }) {
       {cards.map(([label, value]) => (
         <div key={label} className="rounded-lg border border-border bg-card p-4">
           <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
-          <div className="mt-1 truncate text-sm font-semibold" title={value}>{value}</div>
+          <div className="mt-1 truncate text-sm font-semibold" title={value}>
+            {value}
+          </div>
         </div>
       ))}
     </section>
@@ -288,13 +313,17 @@ function ManifestTab({ xml }: { xml: string }) {
 }
 
 function PermissionsTab({ a }: { a: ApkAnalysis }) {
-  if (a.permissions.length === 0) return <p className="text-sm text-muted-foreground">No permissions declared.</p>;
+  if (a.permissions.length === 0)
+    return <p className="text-sm text-muted-foreground">No permissions declared.</p>;
   return (
     <ul className="space-y-1 text-sm">
       {a.permissions.map((p) => {
         const dangerous = a.dangerousPermissions.includes(p);
         return (
-          <li key={p} className="flex items-center justify-between rounded border border-border/60 bg-background px-3 py-2">
+          <li
+            key={p}
+            className="flex items-center justify-between rounded border border-border/60 bg-background px-3 py-2"
+          >
             <span className="font-mono text-xs">{p}</span>
             {dangerous && <SeverityBadge level="HIGH" />}
           </li>
@@ -315,7 +344,10 @@ function ComponentGroup({ title, items }: { title: string; items: ApkComponent[]
       ) : (
         <ul className="space-y-2">
           {items.map((c) => (
-            <li key={`${title}:${c.name}`} className="rounded border border-border/60 bg-background p-3">
+            <li
+              key={`${title}:${c.name}`}
+              className="rounded border border-border/60 bg-background p-3"
+            >
               <div className="flex items-center justify-between gap-2">
                 <code className="truncate text-xs">{c.name}</code>
                 <span
@@ -329,7 +361,9 @@ function ComponentGroup({ title, items }: { title: string; items: ApkComponent[]
                 </span>
               </div>
               {c.permission && (
-                <div className="mt-1 text-[11px] text-muted-foreground">permission: {c.permission}</div>
+                <div className="mt-1 text-[11px] text-muted-foreground">
+                  permission: {c.permission}
+                </div>
               )}
               {c.intentFilters.length > 0 && (
                 <div className="mt-2 space-y-1 text-[11px] text-muted-foreground">
@@ -361,7 +395,8 @@ function ComponentsTab({ a }: { a: ApkAnalysis }) {
 }
 
 function DeepLinksTab({ a }: { a: ApkAnalysis }) {
-  if (a.deepLinks.length === 0) return <p className="text-sm text-muted-foreground">No deep links declared.</p>;
+  if (a.deepLinks.length === 0)
+    return <p className="text-sm text-muted-foreground">No deep links declared.</p>;
   return (
     <table className="w-full text-sm">
       <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -401,7 +436,9 @@ function SignatureTab({ a }: { a: ApkAnalysis }) {
         <div key={s.fileName} className="rounded border border-border/60 bg-background p-4 text-sm">
           <div className="flex items-center justify-between">
             <div className="font-mono text-xs">{s.fileName}</div>
-            <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold">{s.algorithm}</span>
+            <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold">
+              {s.algorithm}
+            </span>
           </div>
           <KV label="Size" value={fmtBytes(s.sizeBytes)} />
           <KV label="SHA-256" value={<code className="font-mono text-[11px]">{s.sha256}</code>} />
@@ -413,7 +450,8 @@ function SignatureTab({ a }: { a: ApkAnalysis }) {
 }
 
 function FindingsTab({ findings }: { findings: ApkFinding[] }) {
-  if (findings.length === 0) return <p className="text-sm text-muted-foreground">No findings generated.</p>;
+  if (findings.length === 0)
+    return <p className="text-sm text-muted-foreground">No findings generated.</p>;
   return (
     <div className="space-y-4">
       {findings.map((f) => (
@@ -452,7 +490,10 @@ function MappingChips({ label, items }: { label: string; items: string[] }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="mt-1 flex flex-wrap gap-1">
         {items.map((i) => (
-          <span key={i} className="rounded border border-border bg-muted/40 px-1.5 py-0.5 font-mono">
+          <span
+            key={i}
+            className="rounded border border-border bg-muted/40 px-1.5 py-0.5 font-mono"
+          >
             {i}
           </span>
         ))}
