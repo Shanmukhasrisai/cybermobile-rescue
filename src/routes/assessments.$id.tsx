@@ -522,6 +522,16 @@ function FindingsTab({
                       {f.remediation}
                     </p>
                   )}
+                  {commentsOpen[f.id] && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <CommentsPanel
+                        assessmentId={assessmentId}
+                        entityType="finding"
+                        entityId={f.id}
+                        compact
+                      />
+                    </div>
+                  )}
                 </>
               )}
             </li>
