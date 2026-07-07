@@ -108,7 +108,6 @@ function ReportPage() {
         </div>
       </div>
 
-
       <article className="report-page mx-auto max-w-5xl space-y-10 px-8 py-10 text-foreground">
         {/* Cover */}
         <header className="border-b border-border pb-8">
@@ -280,7 +279,11 @@ function ReportPage() {
               <div key={row.id} className="rounded-lg border border-border p-3 text-center">
                 <p className="font-mono text-xs text-muted-foreground">{row.id}</p>
                 <p className="mt-1 text-xs">{row.name}</p>
-                <p className={`mt-2 text-2xl font-semibold ${row.count > 0 ? "text-primary" : "text-muted-foreground"}`}>{row.count}</p>
+                <p
+                  className={`mt-2 text-2xl font-semibold ${row.count > 0 ? "text-primary" : "text-muted-foreground"}`}
+                >
+                  {row.count}
+                </p>
               </div>
             ))}
           </div>
@@ -294,11 +297,17 @@ function ReportPage() {
             ) : (
               <table className="mt-3 w-full text-sm">
                 <thead className="text-xs uppercase text-muted-foreground">
-                  <tr><th className="text-left">Control</th><th className="text-right">Findings</th></tr>
+                  <tr>
+                    <th className="text-left">Control</th>
+                    <th className="text-right">Findings</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {bundle.masvsCoverage.map((r) => (
-                    <tr key={r.control} className="border-t border-border/60"><td className="py-1">{r.control}</td><td className="py-1 text-right">{r.count}</td></tr>
+                    <tr key={r.control} className="border-t border-border/60">
+                      <td className="py-1">{r.control}</td>
+                      <td className="py-1 text-right">{r.count}</td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
@@ -311,11 +320,17 @@ function ReportPage() {
             ) : (
               <table className="mt-3 w-full text-sm">
                 <thead className="text-xs uppercase text-muted-foreground">
-                  <tr><th className="text-left">Technique</th><th className="text-right">Findings</th></tr>
+                  <tr>
+                    <th className="text-left">Technique</th>
+                    <th className="text-right">Findings</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {bundle.mitreCoverage.map((r) => (
-                    <tr key={r.technique} className="border-t border-border/60"><td className="py-1 font-mono text-xs">{r.technique}</td><td className="py-1 text-right">{r.count}</td></tr>
+                    <tr key={r.technique} className="border-t border-border/60">
+                      <td className="py-1 font-mono text-xs">{r.technique}</td>
+                      <td className="py-1 text-right">{r.count}</td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
@@ -330,7 +345,12 @@ function ReportPage() {
           ) : (
             <div className="mt-3 flex flex-wrap gap-2">
               {bundle.cweCoverage.map((r) => (
-                <span key={r.cwe} className="rounded border border-border px-2 py-1 text-xs font-mono">{r.cwe} · {r.count}</span>
+                <span
+                  key={r.cwe}
+                  className="rounded border border-border px-2 py-1 text-xs font-mono"
+                >
+                  {r.cwe} · {r.count}
+                </span>
               ))}
             </div>
           )}
@@ -349,7 +369,9 @@ function ReportPage() {
         <section>
           <h2 className="text-xl font-semibold">Remediation Roadmap</h2>
           {bundle.remediationRoadmap.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Nothing to remediate — no findings recorded.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Nothing to remediate — no findings recorded.
+            </p>
           ) : (
             <table className="mt-3 w-full text-sm">
               <thead className="text-xs uppercase text-muted-foreground">
@@ -364,8 +386,20 @@ function ReportPage() {
               <tbody>
                 {bundle.remediationRoadmap.map((r, i) => (
                   <tr key={i} className="border-t border-border/60 align-top">
-                    <td className="py-2">P{r.priority} · {r.label}</td>
-                    <td className="py-2"><span className="rounded px-2 py-0.5 text-xs font-semibold" style={{ background: `${SEV_COLOR[r.severity]}22`, color: SEV_COLOR[r.severity] }}>{r.severity}</span></td>
+                    <td className="py-2">
+                      P{r.priority} · {r.label}
+                    </td>
+                    <td className="py-2">
+                      <span
+                        className="rounded px-2 py-0.5 text-xs font-semibold"
+                        style={{
+                          background: `${SEV_COLOR[r.severity]}22`,
+                          color: SEV_COLOR[r.severity],
+                        }}
+                      >
+                        {r.severity}
+                      </span>
+                    </td>
                     <td className="py-2 font-mono text-xs">{r.category}</td>
                     <td className="py-2">{r.title}</td>
                     <td className="py-2 text-xs text-muted-foreground">{r.action}</td>
@@ -381,7 +415,13 @@ function ReportPage() {
           <p className="mt-2 text-xs text-muted-foreground">Mapping key used by this report:</p>
           <table className="mt-3 w-full text-xs">
             <thead className="uppercase text-muted-foreground">
-              <tr><th className="text-left">Top 10</th><th className="text-left">Name</th><th className="text-left">MASVS</th><th className="text-left">CWE</th><th className="text-left">ATT&amp;CK</th></tr>
+              <tr>
+                <th className="text-left">Top 10</th>
+                <th className="text-left">Name</th>
+                <th className="text-left">MASVS</th>
+                <th className="text-left">CWE</th>
+                <th className="text-left">ATT&amp;CK</th>
+              </tr>
             </thead>
             <tbody>
               {Object.keys(OWASP_MOBILE_TOP_10_NAMES).map((k) => (
@@ -398,9 +438,9 @@ function ReportPage() {
         </section>
 
         <footer className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          Generated by CyberMobilePenTest · Aligned with OWASP MASVS &amp; Mobile Top 10 · CONFIDENTIAL
+          Generated by CyberMobilePenTest · Aligned with OWASP MASVS &amp; Mobile Top 10 ·
+          CONFIDENTIAL
         </footer>
-
       </article>
     </>
   );
@@ -423,4 +463,3 @@ function MetricCard({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
-

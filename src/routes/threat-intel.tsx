@@ -6,7 +6,10 @@ export const Route = createFileRoute("/threat-intel")({
   head: () => ({
     meta: [
       { title: "Threat Intelligence · CyberMobilePenTest" },
-      { name: "description", content: "Mobile CVE database with CVSS, EPSS, CWE, and vendor advisory context." },
+      {
+        name: "description",
+        content: "Mobile CVE database with CVSS, EPSS, CWE, and vendor advisory context.",
+      },
     ],
   }),
   component: ThreatIntel,
@@ -30,7 +33,8 @@ function ThreatIntel() {
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return CVES.filter((c) => {
-      if (platform !== "All" && !c.platform.toLowerCase().includes(platform.toLowerCase())) return false;
+      if (platform !== "All" && !c.platform.toLowerCase().includes(platform.toLowerCase()))
+        return false;
       if (severity !== "All" && c.severity !== severity) return false;
       if (c.epss < minEpss) return false;
       if (exploitOnly && !c.exploitAvailable) return false;
@@ -51,20 +55,37 @@ function ThreatIntel() {
       <header className="border-b border-border bg-card/50 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <Link to="/" className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+            <Link
+              to="/"
+              className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+              >
                 <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" />
               </svg>
             </Link>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">Threat Intelligence Center</h1>
-              <p className="text-xs text-muted-foreground">Mobile CVE database · CVSS · EPSS · CWE · Vendor advisories</p>
+              <p className="text-xs text-muted-foreground">
+                Mobile CVE database · CVSS · EPSS · CWE · Vendor advisories
+              </p>
             </div>
           </div>
           <nav className="flex gap-6 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Dashboard</Link>
-            <Link to="/projects" className="hover:text-foreground">Projects</Link>
-            <Link to="/assessments" className="hover:text-foreground">Assessments</Link>
+            <Link to="/" className="hover:text-foreground">
+              Dashboard
+            </Link>
+            <Link to="/projects" className="hover:text-foreground">
+              Projects
+            </Link>
+            <Link to="/assessments" className="hover:text-foreground">
+              Assessments
+            </Link>
           </nav>
         </div>
       </header>
@@ -86,12 +107,20 @@ function ThreatIntel() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <select value={platform} onChange={(e) => setPlatform(e.target.value as typeof platform)} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <select
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value as typeof platform)}
+              className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+            >
               <option value="All">All platforms</option>
               <option value="Android">Android</option>
               <option value="iOS">iOS</option>
             </select>
-            <select value={severity} onChange={(e) => setSeverity(e.target.value as typeof severity)} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <select
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as typeof severity)}
+              className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+            >
               <option value="All">All severities</option>
               <option value="CRITICAL">Critical</option>
               <option value="HIGH">High</option>
@@ -100,11 +129,22 @@ function ThreatIntel() {
             </select>
             <label className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm">
               <span className="text-xs text-muted-foreground">EPSS ≥</span>
-              <input type="range" min={0} max={1} step={0.05} value={minEpss} onChange={(e) => setMinEpss(Number(e.target.value))} />
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={minEpss}
+                onChange={(e) => setMinEpss(Number(e.target.value))}
+              />
               <span className="w-8 text-right font-mono text-xs">{minEpss.toFixed(2)}</span>
             </label>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={exploitOnly} onChange={(e) => setExploitOnly(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={exploitOnly}
+                onChange={(e) => setExploitOnly(e.target.checked)}
+              />
               Exploit available
             </label>
           </div>
@@ -127,63 +167,131 @@ function ThreatIntel() {
             </thead>
             <tbody>
               {filtered.map((c) => (
-                <tr key={c.cve_id} className="cursor-pointer border-t border-border hover:bg-muted/30" onClick={() => setSelected(c)}>
+                <tr
+                  key={c.cve_id}
+                  className="cursor-pointer border-t border-border hover:bg-muted/30"
+                  onClick={() => setSelected(c)}
+                >
                   <td className="px-4 py-2 font-mono text-xs">{c.cve_id}</td>
-                  <td className="px-4 py-2"><span className={`rounded border px-2 py-0.5 text-xs ${SEV_STYLES[c.severity] ?? ""}`}>{c.severity}</span></td>
+                  <td className="px-4 py-2">
+                    <span
+                      className={`rounded border px-2 py-0.5 text-xs ${SEV_STYLES[c.severity] ?? ""}`}
+                    >
+                      {c.severity}
+                    </span>
+                  </td>
                   <td className="px-4 py-2 text-right font-mono">{c.cvss_score.toFixed(1)}</td>
                   <td className="px-4 py-2 text-right font-mono">{c.epss.toFixed(2)}</td>
                   <td className="px-4 py-2">{c.platform}</td>
                   <td className="px-4 py-2">{c.vulnerability_type}</td>
                   <td className="px-4 py-2 font-mono text-xs">{c.cwe}</td>
                   <td className="px-4 py-2">{c.vendorAdvisory}</td>
-                  <td className="px-4 py-2">{c.exploitAvailable ? <span className="text-red-400">Yes</span> : <span className="text-muted-foreground">No</span>}</td>
+                  <td className="px-4 py-2">
+                    {c.exploitAvailable ? (
+                      <span className="text-red-400">Yes</span>
+                    ) : (
+                      <span className="text-muted-foreground">No</span>
+                    )}
+                  </td>
                 </tr>
               ))}
               {filtered.length === 0 && (
-                <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-muted-foreground">No advisories match your filters.</td></tr>
+                <tr>
+                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                    No advisories match your filters.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
 
         {selected && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setSelected(null)}>
-            <div className="w-full max-w-2xl rounded-lg border border-border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={() => setSelected(null)}
+          >
+            <div
+              className="w-full max-w-2xl rounded-lg border border-border bg-card p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-mono text-xs text-muted-foreground">{selected.cve_id}</p>
                   <h3 className="mt-1 text-xl font-semibold">{selected.vulnerability_type}</h3>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                    <span className={`rounded border px-2 py-0.5 ${SEV_STYLES[selected.severity] ?? ""}`}>{selected.severity}</span>
-                    <span className="rounded border border-border px-2 py-0.5">CVSS {selected.cvss_score.toFixed(1)}</span>
-                    <span className="rounded border border-border px-2 py-0.5">EPSS {selected.epss.toFixed(2)}</span>
-                    <span className="rounded border border-border px-2 py-0.5 font-mono">{selected.cwe}</span>
-                    <span className="rounded border border-border px-2 py-0.5">{selected.vendorAdvisory} advisory</span>
-                    {selected.exploitAvailable && <span className="rounded border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-red-300">Exploit available</span>}
+                    <span
+                      className={`rounded border px-2 py-0.5 ${SEV_STYLES[selected.severity] ?? ""}`}
+                    >
+                      {selected.severity}
+                    </span>
+                    <span className="rounded border border-border px-2 py-0.5">
+                      CVSS {selected.cvss_score.toFixed(1)}
+                    </span>
+                    <span className="rounded border border-border px-2 py-0.5">
+                      EPSS {selected.epss.toFixed(2)}
+                    </span>
+                    <span className="rounded border border-border px-2 py-0.5 font-mono">
+                      {selected.cwe}
+                    </span>
+                    <span className="rounded border border-border px-2 py-0.5">
+                      {selected.vendorAdvisory} advisory
+                    </span>
+                    {selected.exploitAvailable && (
+                      <span className="rounded border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-red-300">
+                        Exploit available
+                      </span>
+                    )}
                   </div>
                 </div>
-                <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">✕</button>
+                <button
+                  onClick={() => setSelected(null)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  ✕
+                </button>
               </div>
               <p className="mt-4 text-sm">{selected.description}</p>
               <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">Affected versions</p>
-                  <ul className="mt-1 list-disc pl-5">{selected.affected_versions.map((v) => <li key={v}>{v}</li>)}</ul>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Affected versions
+                  </p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {selected.affected_versions.map((v) => (
+                      <li key={v}>{v}</li>
+                    ))}
+                  </ul>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">Remediation</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Remediation
+                  </p>
                   <p className="mt-1">{selected.remediation}</p>
                 </div>
               </div>
               <div className="mt-4">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Detection signature</p>
-                <pre className="mt-1 overflow-auto rounded border border-border bg-muted/20 p-2 font-mono text-xs">{selected.detection_signature}</pre>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Detection signature
+                </p>
+                <pre className="mt-1 overflow-auto rounded border border-border bg-muted/20 p-2 font-mono text-xs">
+                  {selected.detection_signature}
+                </pre>
               </div>
               <div className="mt-4">
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">References</p>
                 <ul className="mt-1 space-y-1 text-sm">
                   {selected.references.map((r) => (
-                    <li key={r}><a href={r} target="_blank" rel="noreferrer" className="text-primary hover:underline break-all">{r}</a></li>
+                    <li key={r}>
+                      <a
+                        href={r}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary hover:underline break-all"
+                      >
+                        {r}
+                      </a>
+                    </li>
                   ))}
                 </ul>
               </div>

@@ -61,7 +61,7 @@ export const CVES: EnrichedCVE[] = RAW.map((c) => {
     exploitAvailable: epss > 0.5 || c.cvss_score >= 9,
     cwe: TYPE_TO_CWE[c.vulnerability_type] ?? "CWE-1035",
     vendorAdvisory: vendorFor(c.platform),
-    publishedYear: Number((c.cve_id.match(/CVE-(\d{4})/)?.[1] ?? "2024")),
+    publishedYear: Number(c.cve_id.match(/CVE-(\d{4})/)?.[1] ?? "2024"),
   };
 });
 

@@ -84,10 +84,7 @@ function nowIso() {
   return new Date().toISOString();
 }
 
-function withProjectTimeline(
-  p: Project,
-  entry: Omit<ProjectTimelineEntry, "id" | "at">,
-): Project {
+function withProjectTimeline(p: Project, entry: Omit<ProjectTimelineEntry, "id" | "at">): Project {
   return {
     ...p,
     updatedAt: nowIso(),
@@ -228,7 +225,10 @@ export function useProjects() {
       ...prev,
       projects: prev.projects.map((p) =>
         p.id === id
-          ? withProjectTimeline({ ...p, status }, { actor: "system", message: `Status → ${status}` })
+          ? withProjectTimeline(
+              { ...p, status },
+              { actor: "system", message: `Status → ${status}` },
+            )
           : p,
       ),
     }));
@@ -239,7 +239,10 @@ export function useProjects() {
   }, []);
 
   const addEngagement = useCallback(
-    (id: string, engagement: Omit<Engagement, "id" | "createdAt" | "status"> & { status?: ProjectStatus }) => {
+    (
+      id: string,
+      engagement: Omit<Engagement, "id" | "createdAt" | "status"> & { status?: ProjectStatus },
+    ) => {
       setState((prev) => ({
         ...prev,
         projects: prev.projects.map((p) => {
@@ -272,22 +275,19 @@ export function useProjects() {
     }));
   }, []);
 
-  const addDocument = useCallback(
-    (id: string, doc: Omit<ProjectDocument, "id" | "addedAt">) => {
-      setState((prev) => ({
-        ...prev,
-        projects: prev.projects.map((p) => {
-          if (p.id !== id) return p;
-          const d: ProjectDocument = { ...doc, id: uid("doc"), addedAt: nowIso() };
-          return withProjectTimeline(
-            { ...p, documents: [d, ...p.documents] },
-            { actor: "system", message: `Document uploaded: ${d.name}` },
-          );
-        }),
-      }));
-    },
-    [],
-  );
+  const addDocument = useCallback((id: string, doc: Omit<ProjectDocument, "id" | "addedAt">) => {
+    setState((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== id) return p;
+        const d: ProjectDocument = { ...doc, id: uid("doc"), addedAt: nowIso() };
+        return withProjectTimeline(
+          { ...p, documents: [d, ...p.documents] },
+          { actor: "system", message: `Document uploaded: ${d.name}` },
+        );
+      }),
+    }));
+  }, []);
 
   const removeDocument = useCallback((id: string, documentId: string) => {
     setState((prev) => ({

@@ -14,7 +14,13 @@ function ProjectsLayout() {
               to="/"
               className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary ring-1 ring-primary/40"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+              >
                 <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
@@ -25,12 +31,29 @@ function ProjectsLayout() {
             </div>
           </div>
           <nav className="flex gap-6 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Dashboard</Link>
-            <Link to="/projects" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }} activeOptions={{ exact: true }}>Projects</Link>
-            <Link to="/assessments" className="hover:text-foreground">Assessments</Link>
-            <Link to="/threat-intel" className="hover:text-foreground">Threat Intel</Link>
-            <Link to="/apk" className="hover:text-foreground">APK</Link>
-            <Link to="/ipa" className="hover:text-foreground">IPA</Link>
+            <Link to="/" className="hover:text-foreground">
+              Dashboard
+            </Link>
+            <Link
+              to="/projects"
+              className="hover:text-foreground"
+              activeProps={{ className: "text-foreground font-medium" }}
+              activeOptions={{ exact: true }}
+            >
+              Projects
+            </Link>
+            <Link to="/assessments" className="hover:text-foreground">
+              Assessments
+            </Link>
+            <Link to="/threat-intel" className="hover:text-foreground">
+              Threat Intel
+            </Link>
+            <Link to="/apk" className="hover:text-foreground">
+              APK
+            </Link>
+            <Link to="/ipa" className="hover:text-foreground">
+              IPA
+            </Link>
           </nav>
         </div>
       </header>

@@ -70,19 +70,19 @@ Alternative scripts: `bun run build:dev` for a debug SSR bundle, `bun run previe
 
 ## Project structure
 
-| Path                     | Purpose                                                                       |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `src/routes/`            | File-based routes (TanStack Router). Layouts use `<Outlet />`.                |
-| `src/lib/apk/`           | APK parsing (`app-info-parser`, JSZip), MASVS/Top-10 mapping, finding gen.    |
-| `src/lib/ipa/`           | IPA parsing (Info.plist, entitlements, provisioning profile), finding gen.   |
-| `src/lib/dynamic/`       | Runtime testing simulation (device state, HTTP timeline, exports).            |
-| `src/lib/assessments/`   | Assessment store, findings CRUD, evidence, notes, timeline, CSV export.       |
-| `src/lib/projects/`      | Organizations · clients · contacts · projects · engagements · documents.      |
-| `src/lib/reports/`       | Reporting engine — mapping tables, `buildReport()`, HTML/CSV emitters.        |
-| `src/lib/threat-intel/`  | CVE enrichment (EPSS-like score, exploit heuristic, CWE, vendor).             |
-| `src/components/ui/`     | shadcn/ui primitives.                                                         |
-| `src/data/`              | Bundled sample CVE dataset.                                                   |
-| `docs/`                  | Additional docs and screenshot assets.                                        |
+| Path                    | Purpose                                                                    |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `src/routes/`           | File-based routes (TanStack Router). Layouts use `<Outlet />`.             |
+| `src/lib/apk/`          | APK parsing (`app-info-parser`, JSZip), MASVS/Top-10 mapping, finding gen. |
+| `src/lib/ipa/`          | IPA parsing (Info.plist, entitlements, provisioning profile), finding gen. |
+| `src/lib/dynamic/`      | Runtime testing simulation (device state, HTTP timeline, exports).         |
+| `src/lib/assessments/`  | Assessment store, findings CRUD, evidence, notes, timeline, CSV export.    |
+| `src/lib/projects/`     | Organizations · clients · contacts · projects · engagements · documents.   |
+| `src/lib/reports/`      | Reporting engine — mapping tables, `buildReport()`, HTML/CSV emitters.     |
+| `src/lib/threat-intel/` | CVE enrichment (EPSS-like score, exploit heuristic, CWE, vendor).          |
+| `src/components/ui/`    | shadcn/ui primitives.                                                      |
+| `src/data/`             | Bundled sample CVE dataset.                                                |
+| `docs/`                 | Additional docs and screenshot assets.                                     |
 
 ## Frameworks & standards
 

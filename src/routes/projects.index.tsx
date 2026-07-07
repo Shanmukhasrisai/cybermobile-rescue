@@ -7,7 +7,10 @@ export const Route = createFileRoute("/projects/")({
   head: () => ({
     meta: [
       { title: "Projects · CyberMobilePenTest" },
-      { name: "description", content: "Manage organizations, clients, projects, and mobile security engagements." },
+      {
+        name: "description",
+        content: "Manage organizations, clients, projects, and mobile security engagements.",
+      },
     ],
   }),
   component: ProjectsIndex,
@@ -71,20 +74,41 @@ function ProjectsIndex() {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
           <p className="text-sm text-muted-foreground">
-            {counts.All} total · {counts.Active} active · {counts.Planning} planning · {counts.Completed} completed
+            {counts.All} total · {counts.Active} active · {counts.Planning} planning ·{" "}
+            {counts.Completed} completed
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setOrgOpen(true)} className="rounded-md border border-border px-3 py-2 text-sm hover:bg-accent">+ Organization</button>
-          <button onClick={() => setClientOpen(true)} className="rounded-md border border-border px-3 py-2 text-sm hover:bg-accent" disabled={organizations.length === 0}>+ Client</button>
-          <button onClick={() => setProjectOpen(true)} className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow" disabled={clients.length === 0}>+ New Project</button>
+          <button
+            onClick={() => setOrgOpen(true)}
+            className="rounded-md border border-border px-3 py-2 text-sm hover:bg-accent"
+          >
+            + Organization
+          </button>
+          <button
+            onClick={() => setClientOpen(true)}
+            className="rounded-md border border-border px-3 py-2 text-sm hover:bg-accent"
+            disabled={organizations.length === 0}
+          >
+            + Client
+          </button>
+          <button
+            onClick={() => setProjectOpen(true)}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow"
+            disabled={clients.length === 0}
+          >
+            + New Project
+          </button>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <StatCard label="Organizations" value={organizations.length} />
         <StatCard label="Clients" value={clients.length} />
-        <StatCard label="Total assessments" value={projects.reduce((s, p) => s + p.assessmentIds.length, 0)} />
+        <StatCard
+          label="Total assessments"
+          value={projects.reduce((s, p) => s + p.assessmentIds.length, 0)}
+        />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -133,22 +157,37 @@ function ProjectsIndex() {
                 return (
                   <tr key={p.id} className="border-t border-border hover:bg-muted/30">
                     <td className="px-4 py-3">
-                      <Link to="/projects/$id" params={{ id: p.id }} className="font-medium hover:text-primary">
+                      <Link
+                        to="/projects/$id"
+                        params={{ id: p.id }}
+                        className="font-medium hover:text-primary"
+                      >
                         {p.name}
                       </Link>
                       {p.code && <div className="text-xs text-muted-foreground">{p.code}</div>}
                     </td>
                     <td className="px-4 py-3">{client?.name ?? "—"}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded border px-2 py-0.5 text-xs ${STATUS_STYLES[p.status]}`}>{p.status}</span>
+                      <span
+                        className={`rounded border px-2 py-0.5 text-xs ${STATUS_STYLES[p.status]}`}
+                      >
+                        {p.status}
+                      </span>
                     </td>
                     <td className="px-4 py-3">{p.leadTester ?? "—"}</td>
                     <td className="px-4 py-3 text-right">{p.assessmentIds.length}</td>
-                    <td className="px-4 py-3 text-right text-xs text-muted-foreground">{new Date(p.updatedAt).toLocaleDateString()}</td>
+                    <td className="px-4 py-3 text-right text-xs text-muted-foreground">
+                      {new Date(p.updatedAt).toLocaleDateString()}
+                    </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => {
-                          if (confirm(`Delete project "${p.name}"? This will not remove linked assessments.`)) deleteProject(p.id);
+                          if (
+                            confirm(
+                              `Delete project "${p.name}"? This will not remove linked assessments.`,
+                            )
+                          )
+                            deleteProject(p.id);
                         }}
                         className="text-xs text-muted-foreground hover:text-destructive"
                       >
@@ -209,13 +248,29 @@ function StatCard({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+function Modal({
+  title,
+  children,
+  onClose,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onClose: () => void;
+}) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">✕</button>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+            ✕
+          </button>
         </div>
         {children}
       </div>
@@ -223,7 +278,11 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
   );
 }
 
-function OrgForm({ onSubmit }: { onSubmit: (v: { name: string; industry?: string; website?: string }) => void }) {
+function OrgForm({
+  onSubmit,
+}: {
+  onSubmit: (v: { name: string; industry?: string; website?: string }) => void;
+}) {
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
   const [website, setWebsite] = useState("");
@@ -236,10 +295,33 @@ function OrgForm({ onSubmit }: { onSubmit: (v: { name: string; industry?: string
       }}
       className="space-y-3"
     >
-      <Field label="Name *"><input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
-      <Field label="Industry"><input value={industry} onChange={(e) => setIndustry(e.target.value)} className={inputCls} placeholder="e.g. Fintech" /></Field>
-      <Field label="Website"><input value={website} onChange={(e) => setWebsite(e.target.value)} className={inputCls} placeholder="https://" /></Field>
-      <button className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Create</button>
+      <Field label="Name *">
+        <input
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Industry">
+        <input
+          value={industry}
+          onChange={(e) => setIndustry(e.target.value)}
+          className={inputCls}
+          placeholder="e.g. Fintech"
+        />
+      </Field>
+      <Field label="Website">
+        <input
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          className={inputCls}
+          placeholder="https://"
+        />
+      </Field>
+      <button className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        Create
+      </button>
     </form>
   );
 }
@@ -263,12 +345,29 @@ function ClientForm({
       className="space-y-3"
     >
       <Field label="Organization *">
-        <select value={organizationId} onChange={(e) => setOrganizationId(e.target.value)} className={inputCls}>
-          {organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        <select
+          value={organizationId}
+          onChange={(e) => setOrganizationId(e.target.value)}
+          className={inputCls}
+        >
+          {organizations.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
         </select>
       </Field>
-      <Field label="Client name *"><input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
-      <button className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Create</button>
+      <Field label="Client name *">
+        <input
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <button className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        Create
+      </button>
     </form>
   );
 }
@@ -304,7 +403,10 @@ function ProjectForm({
           code: code || undefined,
           description: description || undefined,
           leadTester: leadTester || undefined,
-          team: team.split(",").map((t) => t.trim()).filter(Boolean),
+          team: team
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
           scheduledStart: scheduledStart || undefined,
           scheduledEnd: scheduledEnd || undefined,
         });
@@ -321,23 +423,86 @@ function ProjectForm({
           }}
           className={inputCls}
         >
-          {organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          {organizations.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
         </select>
       </Field>
       <Field label="Client *">
-        <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={inputCls} disabled={orgClients.length === 0}>
-          {orgClients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <select
+          value={clientId}
+          onChange={(e) => setClientId(e.target.value)}
+          className={inputCls}
+          disabled={orgClients.length === 0}
+        >
+          {orgClients.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </select>
       </Field>
-      <Field label="Project name *"><input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
-      <Field label="Project code"><input value={code} onChange={(e) => setCode(e.target.value)} className={inputCls} placeholder="ACME-24-Q3" /></Field>
-      <Field label="Description" className="md:col-span-2"><textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} /></Field>
-      <Field label="Lead tester"><input value={leadTester} onChange={(e) => setLeadTester(e.target.value)} className={inputCls} /></Field>
-      <Field label="Team (comma-separated)"><input value={team} onChange={(e) => setTeam(e.target.value)} className={inputCls} placeholder="alice, bob" /></Field>
-      <Field label="Scheduled start"><input type="date" value={scheduledStart} onChange={(e) => setScheduledStart(e.target.value)} className={inputCls} /></Field>
-      <Field label="Scheduled end"><input type="date" value={scheduledEnd} onChange={(e) => setScheduledEnd(e.target.value)} className={inputCls} /></Field>
+      <Field label="Project name *">
+        <input
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Project code">
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          className={inputCls}
+          placeholder="ACME-24-Q3"
+        />
+      </Field>
+      <Field label="Description" className="md:col-span-2">
+        <textarea
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Lead tester">
+        <input
+          value={leadTester}
+          onChange={(e) => setLeadTester(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Team (comma-separated)">
+        <input
+          value={team}
+          onChange={(e) => setTeam(e.target.value)}
+          className={inputCls}
+          placeholder="alice, bob"
+        />
+      </Field>
+      <Field label="Scheduled start">
+        <input
+          type="date"
+          value={scheduledStart}
+          onChange={(e) => setScheduledStart(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Scheduled end">
+        <input
+          type="date"
+          value={scheduledEnd}
+          onChange={(e) => setScheduledEnd(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
       <div className="md:col-span-2">
-        <button className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Create project</button>
+        <button className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+          Create project
+        </button>
       </div>
     </form>
   );
@@ -346,10 +511,20 @@ function ProjectForm({
 const inputCls =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none";
 
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+function Field({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <label className={`block ${className ?? ""}`}>
-      <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        {label}
+      </span>
       {children}
     </label>
   );

@@ -1,7 +1,13 @@
 import type { Assessment, Finding, Severity } from "@/lib/assessments/types";
 import { SEVERITIES } from "@/lib/assessments/types";
 import { computeRiskScore } from "@/lib/assessments/store";
-import { CATEGORY_MAP, OWASP_MOBILE_TOP_10_NAMES, RECOMMENDATIONS, mappingFor, severityToCvss } from "./mappings";
+import {
+  CATEGORY_MAP,
+  OWASP_MOBILE_TOP_10_NAMES,
+  RECOMMENDATIONS,
+  mappingFor,
+  severityToCvss,
+} from "./mappings";
 
 export interface ReportBundle {
   assessment: Assessment;
@@ -86,7 +92,8 @@ export function buildReport(assessment: Assessment): ReportBundle {
         severity: f.severity,
         title: f.title,
         category: f.category,
-        action: f.remediation?.trim() || RECOMMENDATIONS[f.category] || "Address per finding detail.",
+        action:
+          f.remediation?.trim() || RECOMMENDATIONS[f.category] || "Address per finding detail.",
       };
     });
 
@@ -227,7 +234,8 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e2e8f0; fon
       <tbody>
         ${bundle.top10Coverage
           .map(
-            (r) => `<tr><td><strong>${r.id}</strong></td><td>${esc(r.name)}</td><td style="text-align:right">${r.count}</td></tr>`,
+            (r) =>
+              `<tr><td><strong>${r.id}</strong></td><td>${esc(r.name)}</td><td style="text-align:right">${r.count}</td></tr>`,
           )
           .join("")}
       </tbody>
@@ -239,7 +247,10 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e2e8f0; fon
     ${
       bundle.masvsCoverage.length
         ? `<table><thead><tr><th>Control</th><th style="text-align:right">Findings</th></tr></thead><tbody>${bundle.masvsCoverage
-            .map((r) => `<tr><td>${esc(r.control)}</td><td style="text-align:right">${r.count}</td></tr>`)
+            .map(
+              (r) =>
+                `<tr><td>${esc(r.control)}</td><td style="text-align:right">${r.count}</td></tr>`,
+            )
             .join("")}</tbody></table>`
         : "<p style='font-size:12px;color:#64748b'>No MASVS-mapped findings.</p>"
     }
@@ -250,7 +261,10 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e2e8f0; fon
     ${
       bundle.mitreCoverage.length
         ? `<table><thead><tr><th>Technique</th><th style="text-align:right">Findings</th></tr></thead><tbody>${bundle.mitreCoverage
-            .map((r) => `<tr><td>${esc(r.technique)}</td><td style="text-align:right">${r.count}</td></tr>`)
+            .map(
+              (r) =>
+                `<tr><td>${esc(r.technique)}</td><td style="text-align:right">${r.count}</td></tr>`,
+            )
             .join("")}</tbody></table>`
         : "<p style='font-size:12px;color:#64748b'>No ATT&CK-mapped findings.</p>"
     }
@@ -261,7 +275,9 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e2e8f0; fon
     ${
       bundle.cweCoverage.length
         ? `<table><thead><tr><th>CWE</th><th style="text-align:right">Findings</th></tr></thead><tbody>${bundle.cweCoverage
-            .map((r) => `<tr><td>${esc(r.cwe)}</td><td style="text-align:right">${r.count}</td></tr>`)
+            .map(
+              (r) => `<tr><td>${esc(r.cwe)}</td><td style="text-align:right">${r.count}</td></tr>`,
+            )
             .join("")}</tbody></table>`
         : "<p style='font-size:12px;color:#64748b'>No CWE-mapped findings.</p>"
     }
