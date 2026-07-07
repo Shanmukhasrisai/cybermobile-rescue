@@ -419,11 +419,13 @@ function MetaField({
 const CATEGORIES = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "Other"];
 
 function FindingsTab({
+  assessmentId,
   findings,
   onAdd,
   onUpdate,
   onDelete,
 }: {
+  assessmentId: string;
   findings: Finding[];
   onAdd: (f: Omit<Finding, "id" | "createdAt">) => void;
   onUpdate: (id: string, patch: Partial<Finding>) => void;
@@ -431,6 +433,7 @@ function FindingsTab({
 }) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState<Record<string, boolean>>({});
 
   return (
     <div className="space-y-4">
@@ -485,7 +488,15 @@ function FindingsTab({
                       {f.category}
                     </span>
                     <h4 className="text-sm font-semibold">{f.title}</h4>
-                    <div className="ml-auto flex gap-1">
+                    <div className="ml-auto flex gap-2">
+                      <button
+                        onClick={() =>
+                          setCommentsOpen((s) => ({ ...s, [f.id]: !s[f.id] }))
+                        }
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        💬 {commentsOpen[f.id] ? "Hide" : "Comments"}
+                      </button>
                       <button
                         onClick={() => setEditingId(f.id)}
                         className="text-xs text-muted-foreground hover:text-foreground"
