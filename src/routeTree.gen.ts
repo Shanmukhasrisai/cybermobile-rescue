@@ -9,38 +9,92 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
+import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
+import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$id.report'
 
+const AssessmentsRoute = AssessmentsRouteImport.update({
+  id: '/assessments',
+  path: '/assessments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentsIndexRoute = AssessmentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AssessmentsRoute,
+} as any)
+const AssessmentsIdRoute = AssessmentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AssessmentsRoute,
+} as any)
+const AssessmentsIdReportRoute = AssessmentsIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => AssessmentsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRouteWithChildren
+  '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/assessments/': typeof AssessmentsIndexRoute
+  '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/assessments': typeof AssessmentsIndexRoute
+  '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRouteWithChildren
+  '/assessments/$id': typeof AssessmentsIdRouteWithChildren
+  '/assessments/': typeof AssessmentsIndexRoute
+  '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/assessments'
+    | '/assessments/$id'
+    | '/assessments/'
+    | '/assessments/$id/report'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/assessments/$id' | '/assessments' | '/assessments/$id/report'
+  id:
+    | '__root__'
+    | '/'
+    | '/assessments'
+    | '/assessments/$id'
+    | '/assessments/'
+    | '/assessments/$id/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssessmentsRoute: typeof AssessmentsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/assessments': {
+      id: '/assessments'
+      path: '/assessments'
+      fullPath: '/assessments'
+      preLoaderRoute: typeof AssessmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +102,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessments/': {
+      id: '/assessments/'
+      path: '/'
+      fullPath: '/assessments/'
+      preLoaderRoute: typeof AssessmentsIndexRouteImport
+      parentRoute: typeof AssessmentsRoute
+    }
+    '/assessments/$id': {
+      id: '/assessments/$id'
+      path: '/$id'
+      fullPath: '/assessments/$id'
+      preLoaderRoute: typeof AssessmentsIdRouteImport
+      parentRoute: typeof AssessmentsRoute
+    }
+    '/assessments/$id/report': {
+      id: '/assessments/$id/report'
+      path: '/report'
+      fullPath: '/assessments/$id/report'
+      preLoaderRoute: typeof AssessmentsIdReportRouteImport
+      parentRoute: typeof AssessmentsIdRoute
+    }
   }
 }
 
+interface AssessmentsIdRouteChildren {
+  AssessmentsIdReportRoute: typeof AssessmentsIdReportRoute
+}
+
+const AssessmentsIdRouteChildren: AssessmentsIdRouteChildren = {
+  AssessmentsIdReportRoute: AssessmentsIdReportRoute,
+}
+
+const AssessmentsIdRouteWithChildren = AssessmentsIdRoute._addFileChildren(
+  AssessmentsIdRouteChildren,
+)
+
+interface AssessmentsRouteChildren {
+  AssessmentsIdRoute: typeof AssessmentsIdRouteWithChildren
+  AssessmentsIndexRoute: typeof AssessmentsIndexRoute
+}
+
+const AssessmentsRouteChildren: AssessmentsRouteChildren = {
+  AssessmentsIdRoute: AssessmentsIdRouteWithChildren,
+  AssessmentsIndexRoute: AssessmentsIndexRoute,
+}
+
+const AssessmentsRouteWithChildren = AssessmentsRoute._addFileChildren(
+  AssessmentsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssessmentsRoute: AssessmentsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

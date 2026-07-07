@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import cveData from "@/data/cve_database.json";
 
@@ -249,6 +249,9 @@ function Dashboard() {
             <a href="#cve" className="hover:text-foreground">
               CVE Database
             </a>
+            <Link to="/assessments" className="hover:text-foreground">
+              Assessments
+            </Link>
           </nav>
         </div>
       </header>
