@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSession } from "@/lib/backend/session";
 import { useComments, useUserDirectory, displayNameOf } from "@/lib/collab/hooks";
 import type { Comment, EntityType, UserSummary } from "@/lib/collab/types";
+import { MENTION_RE, resolveMentionIds } from "@/lib/collab/mentions";
 
 interface Props {
   assessmentId: string;
@@ -10,8 +11,6 @@ interface Props {
   title?: string;
   compact?: boolean;
 }
-
-const MENTION_RE = /@([A-Za-z0-9_.-]+)/g;
 
 /**
  * Reusable comment thread for either the whole assessment or a specific finding.
@@ -36,7 +35,7 @@ export function CommentsPanel({ assessmentId, entityType, entityId, title, compa
   async function submit() {
     const trimmed = body.trim();
     if (!trimmed || !session) return;
-    const mentions = extractMentionIds(trimmed, resolveHandle);
+    const mentions = resolveMentionIds(trimmed, resolveHandle);
     setBusy(true);
     try {
       await add({ entityType, entityId, body: trimmed, mentions, parentId: replyTo });
@@ -264,16 +263,4 @@ function renderWithMentions(body: string) {
       </span>
     ),
   );
-}
-
-function extractMentionIds(
-  body: string,
-  resolve: (handle: string) => UserSummary | undefined,
-): string[] {
-  const ids = new Set<string>();
-  for (const m of body.matchAll(MENTION_RE)) {
-    const u = resolve(m[1]);
-    if (u) ids.add(u.id);
-  }
-  return [...ids];
 }
