@@ -9,15 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as IpaRouteImport } from './routes/ipa'
 import { Route as DynamicRouteImport } from './routes/dynamic'
 import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as ApkRouteImport } from './routes/apk'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as AssessmentsIndexRouteImport } from './routes/assessments.index'
 import { Route as AssessmentsIdRouteImport } from './routes/assessments.$id'
 import { Route as AssessmentsIdReportRouteImport } from './routes/assessments.$id.report'
 
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IpaRoute = IpaRouteImport.update({
   id: '/ipa',
   path: '/ipa',
@@ -43,6 +50,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsRoute,
+} as any)
 const AssessmentsIndexRoute = AssessmentsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -65,8 +77,10 @@ export interface FileRoutesByFullPath {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/projects': typeof ProjectsRouteWithChildren
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesByTo {
@@ -76,6 +90,7 @@ export interface FileRoutesByTo {
   '/ipa': typeof IpaRoute
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments': typeof AssessmentsIndexRoute
+  '/projects': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRoutesById {
@@ -85,8 +100,10 @@ export interface FileRoutesById {
   '/assessments': typeof AssessmentsRouteWithChildren
   '/dynamic': typeof DynamicRoute
   '/ipa': typeof IpaRoute
+  '/projects': typeof ProjectsRouteWithChildren
   '/assessments/$id': typeof AssessmentsIdRouteWithChildren
   '/assessments/': typeof AssessmentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/assessments/$id/report': typeof AssessmentsIdReportRoute
 }
 export interface FileRouteTypes {
@@ -97,8 +114,10 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/dynamic'
     | '/ipa'
+    | '/projects'
     | '/assessments/$id'
     | '/assessments/'
+    | '/projects/'
     | '/assessments/$id/report'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -108,6 +127,7 @@ export interface FileRouteTypes {
     | '/ipa'
     | '/assessments/$id'
     | '/assessments'
+    | '/projects'
     | '/assessments/$id/report'
   id:
     | '__root__'
@@ -116,8 +136,10 @@ export interface FileRouteTypes {
     | '/assessments'
     | '/dynamic'
     | '/ipa'
+    | '/projects'
     | '/assessments/$id'
     | '/assessments/'
+    | '/projects/'
     | '/assessments/$id/report'
   fileRoutesById: FileRoutesById
 }
@@ -127,10 +149,18 @@ export interface RootRouteChildren {
   AssessmentsRoute: typeof AssessmentsRouteWithChildren
   DynamicRoute: typeof DynamicRoute
   IpaRoute: typeof IpaRoute
+  ProjectsRoute: typeof ProjectsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ipa': {
       id: '/ipa'
       path: '/ipa'
@@ -165,6 +195,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof ProjectsRoute
     }
     '/assessments/': {
       id: '/assessments/'
@@ -216,12 +253,25 @@ const AssessmentsRouteWithChildren = AssessmentsRoute._addFileChildren(
   AssessmentsRouteChildren,
 )
 
+interface ProjectsRouteChildren {
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
+}
+
+const ProjectsRouteChildren: ProjectsRouteChildren = {
+  ProjectsIndexRoute: ProjectsIndexRoute,
+}
+
+const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
+  ProjectsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApkRoute: ApkRoute,
   AssessmentsRoute: AssessmentsRouteWithChildren,
   DynamicRoute: DynamicRoute,
   IpaRoute: IpaRoute,
+  ProjectsRoute: ProjectsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
