@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+
+from .config import settings
+
+_pool: ConnectionPool | None = None
+
+
+def get_pool() -> ConnectionPool:
+    global _pool
+    if _pool is None:
+        _pool = ConnectionPool(
+            conninfo=settings.database_url,
+            min_size=1,
+            max_size=10,
+            kwargs={"row_factory": dict_row},
+        )
+    return _pool
+
+
+@contextmanager
+def conn() -> Iterator[psycopg.Connection[Any]]:
+    with get_pool().connection() as c:
+        yield c
+
+
+@contextmanager
+def tx() -> Iterator[psycopg.Connection[Any]]:
+    """Transactional connection — commits on success, rolls back on error."""
+    with get_pool().connection() as c:
+        with c.transaction():
+            yield c
+
+
+def query(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    with conn() as c:
+        with c.cursor() as cur:
+            cur.execute(sql, params)
+            return list(cur.fetchall()) if cur.description else []
+
+
+def one(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> dict[str, Any] | None:
+    rows = query(sql, params)
+    return rows[0] if rows else None
+
+
+def execute(sql: str, params: tuple[Any, ...] | dict[str, Any] | None = None) -> None:
+    with tx() as c:
+        with c.cursor() as cur:
+            cur.execute(sql, params)
+
+
+def init_schema() -> None:
+    from pathlib import Path
+
+    schema = Path(__file__).parent.parent / "schema.sql"
+    with tx() as c:
+        with c.cursor() as cur:
+            cur.execute(schema.read_text())
