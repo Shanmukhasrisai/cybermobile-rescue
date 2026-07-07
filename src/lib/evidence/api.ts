@@ -251,7 +251,14 @@ export async function updateEvidence(
     virusScanStatus?: VirusScanStatus;
   },
 ): Promise<EvidenceFile> {
-  const update: Record<string, unknown> = {};
+  const update: {
+    tags?: string[];
+    note?: string | null;
+    category?: string;
+    assessment_id?: string | null;
+    finding_id?: string | null;
+    virus_scan_status?: string;
+  } = {};
   if (patch.tags !== undefined) update.tags = patch.tags;
   if (patch.note !== undefined) update.note = patch.note;
   if (patch.category !== undefined) update.category = patch.category;
