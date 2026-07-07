@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { computeRiskScore, useAssessment } from "@/lib/assessments/store";
 import { SEVERITIES, type Severity } from "@/lib/assessments/types";
-import { downloadBlob, findingsToCsv } from "@/lib/assessments/export";
+import { downloadBlob } from "@/lib/assessments/export";
+import { buildReport, findingsToCsvDetailed, toStandaloneHtml } from "@/lib/reports/generate";
+import { CATEGORY_MAP, OWASP_MOBILE_TOP_10_NAMES } from "@/lib/reports/mappings";
 
 export const Route = createFileRoute("/assessments/$id/report")({
   head: () => ({
