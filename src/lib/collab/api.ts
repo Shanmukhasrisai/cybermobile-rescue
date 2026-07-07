@@ -328,7 +328,7 @@ export async function recordAudit(input: {
     assessment_id: input.assessmentId ?? null,
     entity_type: input.entityType ?? null,
     entity_id: input.entityId ?? null,
-    metadata: (input.metadata ?? {}) as Record<string, unknown>,
+    metadata: JSON.parse(JSON.stringify(input.metadata ?? {})),
   });
   if (error) console.warn("[audit] insert failed", error);
 }
