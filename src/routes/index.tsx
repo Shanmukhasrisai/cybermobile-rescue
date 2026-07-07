@@ -252,6 +252,9 @@ function Dashboard() {
             <Link to="/apk" className="hover:text-foreground">
               APK Analysis
             </Link>
+            <Link to="/ipa" className="hover:text-foreground">
+              IPA Analysis
+            </Link>
             <Link to="/assessments" className="hover:text-foreground">
               Assessments
             </Link>
