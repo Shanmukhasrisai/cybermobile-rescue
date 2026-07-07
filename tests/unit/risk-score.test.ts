@@ -3,7 +3,7 @@ import { computeRiskScore } from "@/lib/assessments/store";
 import type { Finding, Severity } from "@/lib/assessments/types";
 import { SEVERITY_WEIGHT } from "@/lib/assessments/types";
 
-function mkFinding(severity: Severity, id = severity): Finding {
+function mkFinding(severity: Severity, id: string = severity): Finding {
   return {
     id,
     title: "t",
