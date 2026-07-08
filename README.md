@@ -1,133 +1,665 @@
 <div align="center">
 
+<img src="docs/images/dashboard.png" alt="CyberMobilePenTest" width="100%" />
+
 # 🛡️ CyberMobilePenTest
 
-**Linux-native mobile pentest portal — Python + Bash + PostgreSQL.**
+**A Linux-native, self-hosted portal for authorized mobile application penetration tests.**
 
-[![CI](https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square)]()
-[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white)]()
-[![Postgres](https://img.shields.io/badge/postgres-14%2B-336791?style=flat-square&logo=postgresql&logoColor=white)]()
-[![License](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)]()
+Python · FastAPI · PostgreSQL · Bash · Docker — no Node toolchain, no cloud lock-in.
+
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
 
 </div>
 
-A self-hosted portal for running authorised mobile app pentest engagements. FastAPI + Jinja + HTMX on the front, PostgreSQL on the back, Bash for install / run / backup / CLI. No Node, no bundler, no cloud lock-in.
+---
 
-> ⚠️ Authorised security testing only.
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Screenshots](#screenshots)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Requirements](#requirements)
+- [Installation](#installation)
+  - [Linux](#linux)
+  - [Windows (PowerShell)](#windows-powershell)
+  - [macOS](#macos)
+  - [Docker](#docker)
+  - [Manual (no Docker)](#manual-no-docker)
+- [Configuration](#configuration)
+- [Environment Variables](#environment-variables)
+- [Running in Development Mode](#running-in-development-mode)
+- [Production Deployment](#production-deployment)
+- [REST API Overview](#rest-api-overview)
+- [Authentication](#authentication)
+- [Security Features](#security-features)
+- [CLI Commands](#cli-commands)
+- [Backup and Restore](#backup-and-restore)
+- [Logs](#logs)
+- [Testing](#testing)
+- [Developer Guide](#developer-guide)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [Security Policy](#security-policy)
+- [Roadmap](#roadmap)
+- [Changelog](#changelog)
+- [License](#license)
+- [Credits](#credits)
+- [Disclaimer](#disclaimer)
 
 ---
 
-## Features (this cut)
+## Overview
 
-- 🔑 Session auth with argon2 password hashing
-- 👥 Roles: **admin**, **tester**, **viewer** (RBAC in Python)
-- 📁 Projects → Assessments → Findings (severity, CVSS, CWE, OWASP)
-- 📎 Evidence uploads with SHA-256 dedup, MIME allowlist, size cap
-- 📊 Printable HTML report (Print → Save as PDF)
-- 📜 Full audit log of every mutation
-- 🖥️ `cmpt` CLI (users, projects, schema, password reset)
-- 🐳 `docker compose up` for a one-shot dev stack
-- ⚙️ `systemd` unit + `install.sh` + `backup.sh` for real deployments
+**CyberMobilePenTest** is a self-hosted web portal for organizing authorized
+mobile application penetration tests. It gives a small team a shared place to
+track engagements, capture findings, and store evidence — without leaking client
+data to a SaaS provider.
 
-## Quick start
+It runs on any modern Linux box (Ubuntu, Debian, Kali, Parrot, Fedora, Arch), in
+Docker, or on macOS / Windows for development. The whole stack is Python +
+Bash + PostgreSQL: no Node build step, no bundler, no proprietary services.
 
-### Docker (easiest)
+---
+
+## Features
+
+- 🔑 **Session auth** with argon2id password hashing and signed cookies
+- 👥 **RBAC** — `admin`, `tester`, `viewer` enforced server-side
+- 📁 **Projects → Assessments → Findings** with severity, CVSS, CWE, OWASP MASVS
+- 📎 **Evidence vault** — SHA-256 dedup, MIME allowlist, 500 MB cap
+- 📊 **Printable HTML report** (Print → Save as PDF)
+- 📜 **Audit log** of every mutation
+- 🖥️ **`cmpt` CLI** for user & schema management
+- 🐳 **Docker Compose** for a one-shot dev stack
+- ⚙️ **systemd unit**, `install.sh`, `backup.sh` for real deployments
+- ✅ **CI** on every push: `ruff` + `mypy` + `pytest`
+
+> Items on the [Roadmap](ROADMAP.md) marked **Planned** (APK/IPA parsing,
+> dynamic testing helpers, threat intel, SSO) are not implemented yet.
+
+---
+
+## Architecture
+
+```text
+                    ┌────────────────────────────┐
+   Browser ──HTTP──▶│  FastAPI + Jinja2 + HTMX   │
+                    │  (uvicorn, port 8080)      │
+                    └──────────────┬─────────────┘
+                                   │
+              ┌────────────────────┼────────────────────┐
+              ▼                    ▼                    ▼
+      ┌──────────────┐   ┌──────────────────┐   ┌─────────────────┐
+      │  PostgreSQL  │   │  Evidence store  │   │   Audit log     │
+      │  (psycopg3)  │   │  (content-addr.  │   │   (Postgres)    │
+      │              │   │   SHA-256 files) │   │                 │
+      └──────────────┘   └──────────────────┘   └─────────────────┘
+```
+
+Auth is server-side sessions (argon2 + `itsdangerous` signed cookies). RBAC is
+enforced in Python via a `@require_role` decorator. Evidence files are stored
+on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
+
+---
+
+## Screenshots
+
+> Placeholders shipped under `docs/images/`. Replace with real captures from
+> your deployment before publishing.
+
+| Dashboard | Reporting | Evidence Vault |
+|---|---|---|
+| ![Dashboard](docs/images/dashboard.png) | ![Reporting](docs/images/reporting.png) | ![Evidence Vault](docs/images/evidence-vault.png) |
+
+| APK Analysis _(Planned)_ | IPA Analysis _(Planned)_ | Dynamic Testing _(Planned)_ | Threat Intel _(Planned)_ |
+|---|---|---|---|
+| ![APK](docs/images/apk-analysis.png) | ![IPA](docs/images/ipa-analysis.png) | ![Dynamic](docs/images/dynamic-testing.png) | ![Threat Intel](docs/images/threat-intel.png) |
+
+---
+
+## Technology Stack
+
+| Layer            | Choice                                                |
+| ---------------- | ----------------------------------------------------- |
+| Web framework    | [FastAPI](https://fastapi.tiangolo.com/) 0.115        |
+| ASGI server      | [uvicorn](https://www.uvicorn.org/) 0.32              |
+| Templating       | Jinja2 + [HTMX](https://htmx.org/) (no JS build)      |
+| Styling          | Tailwind (CDN)                                        |
+| Database         | PostgreSQL 14+ via `psycopg[binary]` 3.2              |
+| Password hashing | `passlib[argon2]` (argon2id)                          |
+| Sessions         | `itsdangerous` signed cookies                         |
+| Uploads          | `python-multipart`, SHA-256 content addressing        |
+| CLI              | `argparse` + Bash wrapper (`./cmpt`)                  |
+| Tests            | `pytest` + `httpx`                                    |
+| Lint / types     | `ruff` + `mypy`                                       |
+| CI               | GitHub Actions                                        |
+| Container        | Docker + Docker Compose                               |
+
+---
+
+## Project Structure
+
+```text
+.
+├── app/                    FastAPI app
+│   ├── main.py             App factory + router mounting
+│   ├── auth.py             Login, sessions, RBAC decorator
+│   ├── db.py               psycopg pool + query helpers
+│   ├── security.py         Hashing, SHA-256, MIME, safe filenames
+│   ├── config.py           Settings loader (dotenv)
+│   ├── cli.py              `cmpt` CLI entry point
+│   └── routers/            projects, assessments, findings, evidence, reports
+├── templates/              Jinja2 templates (base, dashboard, forms, report)
+├── static/                 CSS, htmx.min.js, landing page
+├── tests/                  pytest suite (security, CLI, session signing)
+├── schema.sql              PostgreSQL schema
+├── systemd/cmpt.service    systemd unit
+├── docs/images/            README screenshots
+├── install.sh              apt/dnf/pacman installer
+├── run.sh                  uvicorn launcher
+├── backup.sh               pg_dump + evidence tarball
+├── cmpt                    Bash wrapper for `python -m app.cli`
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── requirements-dev.txt
+└── .github/workflows/ci.yml
+```
+
+---
+
+## Requirements
+
+- **Python** 3.11 or newer
+- **PostgreSQL** 14 or newer (or use the bundled Docker Compose stack)
+- **libpq** headers (for `psycopg` on native installs)
+- **Bash** 4+ (for the installer, CLI wrapper, and backup script)
+- **Docker** 24+ and Docker Compose v2 (optional, for containerized runs)
+
+---
+
+## Installation
+
+### Linux
+
+#### Ubuntu / Debian / Kali / Parrot OS
 
 ```bash
-docker compose up --build
-# open http://localhost:8080
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip \
+                    postgresql-client libpq-dev build-essential git
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+sudo ./install.sh
+./run.sh
+```
+
+#### Fedora
+
+```bash
+sudo dnf install -y python3 python3-pip postgresql libpq-devel gcc git
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+sudo ./install.sh
+./run.sh
+```
+
+#### Arch Linux
+
+```bash
+sudo pacman -Sy --noconfirm python python-pip postgresql-libs base-devel git
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+sudo ./install.sh
+./run.sh
+```
+
+`install.sh` auto-detects **apt**, **dnf**, and **pacman**. Set
+`SKIP_SYSTEM=1` to skip system package installation if you already have
+Python 3.11+ and libpq.
+
+### Windows (PowerShell)
+
+Windows is supported for development. Production deployments target Linux.
+
+```powershell
+# 1. Install prerequisites (run PowerShell as Administrator)
+winget install --id Python.Python.3.12 -e
+winget install --id Git.Git -e
+winget install --id Docker.DockerDesktop -e   # optional
+
+# 2. Clone and set up a virtual environment
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 3. Configure
+Copy-Item .env.example .env
+notepad .env    # set DATABASE_URL and SESSION_SECRET
+
+# 4. Initialize schema and run
+python -m app.cli init
+python -m app.cli user add --role admin
+uvicorn app.main:app --host 0.0.0.0 --port 8080
+```
+
+Then open <http://localhost:8080>. On Windows the easiest way to get
+PostgreSQL is Docker Desktop (see [Docker](#docker) below).
+
+### macOS
+
+```bash
+# 1. Install prerequisites
+brew install python@3.12 postgresql@16 git
+brew install --cask docker    # optional
+
+# 2. Clone and set up
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 3. Configure and run
+cp .env.example .env
+$EDITOR .env
+python -m app.cli init
+python -m app.cli user add --role admin
+./run.sh
+```
+
+### Docker
+
+The Compose stack starts PostgreSQL and the app together.
+
+```bash
+docker compose up --build          # start (foreground)
+docker compose up -d --build       # start (detached)
+docker compose logs -f app         # tail app logs
+docker compose restart app         # restart just the app
+docker compose down                # stop and remove containers
+docker compose down -v             # stop and delete volumes (destroys data)
+
+# Create the first admin user
 docker compose exec app python -m app.cli user add --role admin
 ```
 
-### Native Linux
+Open <http://localhost:8080>.
+
+### Manual (no Docker)
 
 ```bash
-sudo ./install.sh          # installs python, libpq, venv, deps; seeds admin
-./run.sh                   # http://localhost:8080
+git clone https://github.com/OWNER/REPO.git cybermobilepentest
+cd cybermobilepentest
+python3 -m venv .venv
+source .venv/bin/activate                # Linux/macOS
+# .\.venv\Scripts\Activate.ps1           # Windows PowerShell
+pip install -r requirements.txt
+cp .env.example .env                     # then edit DATABASE_URL / SESSION_SECRET
+python -m app.cli init                   # create/upgrade schema
+python -m app.cli user add --role admin  # seed the first admin
+./run.sh                                 # or: uvicorn app.main:app --port 8080
 ```
 
-`install.sh` supports **apt**, **dnf**, and **pacman**. Set `SKIP_SYSTEM=1` to skip the package install step if you already have Python 3.11+ and libpq.
+---
 
 ## Configuration
 
-Copy `.env.example` → `.env` and edit:
+All configuration is read from environment variables (via `.env` in
+development). The full list is documented in [`.env.example`](.env.example).
 
-| Variable          | Purpose                                          |
-| ----------------- | ------------------------------------------------ |
-| `DATABASE_URL`    | `postgresql://user:pass@host:5432/db`            |
-| `SESSION_SECRET`  | Long random string (installer generates one)     |
-| `EVIDENCE_DIR`    | Where uploaded files live (default `./data/evidence`) |
-| `MAX_UPLOAD_MB`   | Upload cap (default 500)                         |
-| `HOST` / `PORT`   | Bind address (default `0.0.0.0:8080`)            |
-
-## CLI
+Generate a strong `SESSION_SECRET`:
 
 ```bash
-./cmpt init                              # create/upgrade schema
-./cmpt user add --email me@x --role admin
-./cmpt user list
-./cmpt user passwd me@x
-./cmpt project list
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-## Backup
+---
+
+## Environment Variables
+
+| Variable          | Required | Default                                             | Purpose                                                        |
+| ----------------- | :------: | --------------------------------------------------- | -------------------------------------------------------------- |
+| `DATABASE_URL`    | ✅       | `postgresql://cmpt:cmpt@localhost:5432/cmpt`        | PostgreSQL connection string used by the portal and CLI.       |
+| `SESSION_SECRET`  | ✅       | `dev-insecure-secret`                               | Signs session cookies. Use a 48+ char random value in prod.    |
+| `EVIDENCE_DIR`    |          | `./data/evidence`                                   | Directory for uploaded evidence (content-addressed by SHA-256).|
+| `MAX_UPLOAD_MB`   |          | `500`                                               | Maximum upload size (megabytes).                               |
+| `HOST`            |          | `0.0.0.0`                                           | Bind address for uvicorn.                                      |
+| `PORT`            |          | `8080`                                              | Bind port for uvicorn.                                         |
+
+---
+
+## Running in Development Mode
 
 ```bash
-./backup.sh   # writes backups/cmpt-<timestamp>.sql + evidence tarball
+source .venv/bin/activate
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8080
 ```
 
-## systemd
+`--reload` restarts the server on file changes. Run the test suite in a
+second terminal (see [Testing](#testing)).
+
+---
+
+## Production Deployment
+
+1. Provision Linux + PostgreSQL, then run `sudo ./install.sh`.
+2. Put the app behind a TLS-terminating reverse proxy (nginx or Caddy).
+3. Install the systemd unit:
+
+   ```bash
+   sudo cp systemd/cmpt.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now cmpt
+   sudo systemctl status cmpt
+   ```
+
+4. Schedule `backup.sh` via cron or a systemd timer.
+5. Restrict PostgreSQL access to localhost (or a private network).
+6. Rotate `SESSION_SECRET` if it was ever committed or shared.
+
+---
+
+## REST API Overview
+
+The portal is server-rendered (Jinja2 + HTMX). Endpoints return HTML fragments
+suitable for HTMX swaps, not JSON. A dedicated JSON API is **Planned**.
+
+| Method | Path                                    | Purpose                                    |
+| ------ | --------------------------------------- | ------------------------------------------ |
+| GET    | `/`                                     | Dashboard (counts, recent activity)        |
+| GET / POST | `/login`, `POST /logout`            | Session auth                               |
+| GET / POST | `/projects`                         | List / create projects                     |
+| GET    | `/projects/{id}`                        | Project detail                             |
+| POST   | `/projects/{id}/delete`                 | Delete project                             |
+| GET / POST | `/projects/{id}/assessments`        | List / create assessments                  |
+| GET    | `/assessments/{id}`                     | Assessment detail                          |
+| GET / POST | `/assessments/{id}/findings`        | List / create findings                     |
+| POST   | `/findings/{id}/edit`                   | Update finding                             |
+| POST   | `/assessments/{id}/evidence`            | Upload evidence (multipart)                |
+| GET    | `/evidence/{id}/download`               | Signed, audit-logged download              |
+| GET    | `/assessments/{id}/report`              | Printable HTML report                      |
+
+---
+
+## Authentication
+
+- Passwords are hashed with **argon2id** (`passlib[argon2]`).
+- Sessions are stored in **signed, httpOnly cookies** (`itsdangerous`, 12-hour
+  lifetime).
+- Every mutation is authorized against the user's role via `@require_role`.
+- Row scoping is enforced in SQL against `owner_id` (and team membership when
+  added).
+- No client-side auth checks; no role columns on user profiles.
+
+---
+
+## Security Features
+
+| Area              | Implementation                                                                 |
+| ----------------- | ------------------------------------------------------------------------------ |
+| Password hashing  | argon2id via `passlib[argon2]`                                                 |
+| Session cookies   | signed with `itsdangerous`, httpOnly, 12-hour TTL                              |
+| Authorization     | server-side RBAC (`admin` / `tester` / `viewer`) + row scoping                 |
+| Input validation  | Pydantic models on write paths                                                 |
+| Upload safety     | SHA-256 content addressing, MIME allowlist, 500 MB cap, path sanitization      |
+| SQL               | parameterized queries only (`psycopg`), no string concatenation                |
+| Audit log         | every login, logout, CRUD, upload, download, delete written to `audit_log`     |
+| Secrets           | read from `.env` / environment; never committed; installer generates one       |
+| Transport         | run behind nginx/Caddy with TLS in production                                  |
+
+Rate limiting is **not** built in — put the app behind a reverse proxy (nginx
+`limit_req`, Caddy `rate_limit`, or Cloudflare) if you need it.
+
+---
+
+## CLI Commands
+
+The `./cmpt` wrapper loads `.env` and invokes `python -m app.cli`.
 
 ```bash
-sudo cp systemd/cmpt.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now cmpt
+./cmpt init                                   # create/upgrade schema
+./cmpt user add --email me@x --role admin     # create a user
+./cmpt user add --role tester                 # prompts for email + password
+./cmpt user list                              # list users
+./cmpt user passwd me@example.com             # reset password (prompted)
+./cmpt project list                           # list projects
 ```
 
-## Project layout
+Available roles: `admin`, `tester`, `viewer`. Passwords must be at least 8
+characters.
 
-```text
-app/          FastAPI app, routers, DB, auth, CLI
-templates/    Jinja2 templates (dark UI via Tailwind CDN)
-static/       CSS + htmx.min.js
-tests/        pytest suite (security, CLI, session signing)
-schema.sql    PostgreSQL schema
-install.sh    Bash installer (apt/dnf/pacman)
-run.sh        uvicorn launcher
-backup.sh     pg_dump + evidence tarball
-cmpt          bash wrapper around the Python CLI
-systemd/      unit file
-```
+---
 
-## Development
+## Backup and Restore
+
+**Backup** (writes to `./backups/`):
 
 ```bash
-python3 -m venv .venv && ./.venv/bin/pip install -r requirements-dev.txt
-./.venv/bin/ruff check .
-./.venv/bin/mypy app
-./.venv/bin/pytest -q
+./backup.sh
+# → backups/cmpt-<timestamp>.sql
+# → backups/cmpt-<timestamp>-evidence.tgz
 ```
 
-CI runs the same three checks (`.github/workflows/ci.yml`).
+**Restore**:
 
-## Security notes
+```bash
+# Database
+psql "$DATABASE_URL" < backups/cmpt-<timestamp>.sql
 
-- Argon2id password hashing (`passlib[argon2]`)
-- Signed httpOnly session cookies (`itsdangerous`, 12 h)
-- Server-side RBAC on every write; row scoping by `owner_id`
-- SHA-256 verified + content-addressed evidence storage; MIME allowlist; 500 MB cap
-- Every mutation (login, logout, CRUD, upload, download, delete) written to `audit_log`
-- No client-side auth checks, no role columns on user profiles
-- Run behind TLS (nginx/Caddy reverse proxy) in production
+# Evidence files
+tar xzf backups/cmpt-<timestamp>-evidence.tgz -C data/
+```
+
+Store backups off-host and encrypted (`age`, `gpg`, or your object-store's
+server-side encryption).
+
+---
+
+## Logs
+
+- **uvicorn** logs to stdout — captured by systemd (`journalctl -u cmpt -f`)
+  or by Docker (`docker compose logs -f app`).
+- **Audit log** lives in the `audit_log` Postgres table; query it with `psql`
+  or via any BI tool.
+- Add a reverse-proxy access log (nginx/Caddy) for HTTP-level auditing.
+
+---
+
+## Testing
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+ruff check .          # lint
+mypy app              # type-check
+pytest -q             # unit + integration tests
+pytest --cov=app      # with coverage (requires pytest-cov)
+```
+
+CI runs `ruff`, `mypy`, and `pytest` on every push and pull request — see
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+---
+
+## Developer Guide
+
+**Folder structure** — see [Project Structure](#project-structure).
+
+**Adding a new module / router:**
+
+1. Create `app/routers/<name>.py` with a `router = APIRouter(...)`.
+2. Mount it in `app/main.py`: `app.include_router(name.router)`.
+3. Add templates under `templates/` (extend `base.html`).
+4. Add tests under `tests/test_<name>.py`.
+5. Document any new environment variables in `.env.example` and this README.
+
+**Coding standards:** ruff-clean, type-hinted, tested. Run
+`ruff check . && mypy app && pytest -q` before opening a PR. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
+
+**Auth flow:** `POST /login` verifies argon2 hash → sets signed session
+cookie → `app/auth.py` `current_user` dependency reads it on subsequent
+requests → `@require_role(...)` gates writes.
+
+---
+
+## Troubleshooting
+
+<details>
+<summary><strong>Port 8080 already in use</strong></summary>
+
+```bash
+# Find and stop the process, or run on a different port:
+PORT=8090 ./run.sh
+```
+</details>
+
+<details>
+<summary><strong>Docker daemon not running</strong></summary>
+
+Start Docker Desktop (macOS/Windows) or `sudo systemctl start docker` (Linux).
+Verify with `docker info`.
+</details>
+
+<details>
+<summary><strong>Python version mismatch</strong></summary>
+
+Requires Python 3.11+. Check with `python3 --version`. On Ubuntu 22.04, use
+`sudo add-apt-repository ppa:deadsnakes/ppa && sudo apt install python3.12`.
+</details>
+
+<details>
+<summary><strong><code>psycopg</code> build fails on install</strong></summary>
+
+Install libpq headers: `sudo apt install libpq-dev` (Debian/Ubuntu),
+`sudo dnf install libpq-devel gcc` (Fedora), or use the bundled
+`psycopg[binary]` wheel (already pinned in `requirements.txt`).
+</details>
+
+<details>
+<summary><strong>Database connection failure</strong></summary>
+
+- Confirm PostgreSQL is running: `pg_isready -h <host>`.
+- Confirm `DATABASE_URL` in `.env` matches your credentials.
+- With Docker: `docker compose ps db` and `docker compose logs db`.
+</details>
+
+<details>
+<summary><strong>Permission denied on <code>./install.sh</code> or <code>./run.sh</code></strong></summary>
+
+```bash
+chmod +x install.sh run.sh backup.sh cmpt
+```
+</details>
+
+<details>
+<summary><strong>Missing environment variables</strong></summary>
+
+Copy the template and fill in required values:
+`cp .env.example .env && $EDITOR .env`. `DATABASE_URL` and `SESSION_SECRET`
+are required.
+</details>
+
+---
+
+## FAQ
+
+**Is there a hosted version?** No. This is self-hosted by design — client
+data stays on infrastructure you control.
+
+**Does it parse APK / IPA files?** Not yet — see [Roadmap](ROADMAP.md).
+
+**Can I use MySQL / SQLite instead of PostgreSQL?** No. The schema uses
+Postgres-specific types (`uuid`, `jsonb`, enums).
+
+**Is there a REST/JSON API?** Not yet — the UI is HTMX-driven and returns
+HTML fragments. A JSON API is **Planned**.
+
+**How do I add SSO (SAML/OIDC)?** **Planned** — see [Roadmap](ROADMAP.md).
+
+**Can I run it on Windows in production?** It works for development, but the
+installer, systemd unit, and backup script target Linux.
+
+---
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
+before opening a pull request. In short: lint (`ruff`), type-check (`mypy`),
+test (`pytest`), then send a PR with a clear description.
+
+---
+
+## Security Policy
+
+Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md) for
+the disclosure process and scope.
+
+---
 
 ## Roadmap
 
-- APK / IPA static parsers
-- Collaboration (comments, mentions, review workflow)
-- Threat intel feed ingestion
-- SAML / OIDC SSO
-- Signed report bundles
+Planned work — including APK/IPA parsing, dynamic testing helpers, threat
+intel ingestion, review workflow, and SSO — is tracked in
+[ROADMAP.md](ROADMAP.md).
+
+---
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+---
 
 ## License
 
-MIT.
+Released under the [MIT License](LICENSE).
+
+---
+
+## Credits
+
+Built with:
+[FastAPI](https://fastapi.tiangolo.com/) ·
+[uvicorn](https://www.uvicorn.org/) ·
+[Jinja2](https://jinja.palletsprojects.com/) ·
+[HTMX](https://htmx.org/) ·
+[PostgreSQL](https://www.postgresql.org/) ·
+[psycopg](https://www.psycopg.org/) ·
+[passlib](https://passlib.readthedocs.io/) ·
+[itsdangerous](https://itsdangerous.palletsprojects.com/) ·
+[Tailwind CSS](https://tailwindcss.com/).
+
+Icon and screenshot placeholders under `docs/images/` are original artwork
+generated for this repository.
+
+---
+
+## Disclaimer
+
+> ⚠️ **Authorized security testing only.**
+>
+> CyberMobilePenTest is intended for use by professionals conducting
+> penetration tests **with explicit written authorization** from the system
+> owner. Using this software to access, probe, or attack systems,
+> applications, or accounts without permission is illegal in most
+> jurisdictions and is expressly against the intent of this project.
+>
+> The authors and contributors accept no liability for misuse or for any
+> damage arising from use of this software. See the [LICENSE](LICENSE) for
+> the full warranty disclaimer.
