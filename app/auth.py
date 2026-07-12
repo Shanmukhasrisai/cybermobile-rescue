@@ -65,7 +65,7 @@ def require_role(*roles: str) -> Callable[[Callable[..., Any]], Callable[..., An
 
 async def _maybe_await(v: Any) -> Any:
     if hasattr(v, "__await__"):
-        return await v  # type: ignore[no-any-return]
+        return await v
     return v
 
 
