@@ -111,5 +111,3 @@ def can_access_project(user: dict[str, Any], project: dict[str, Any] | None) -> 
     if user["role"] == "admin":
         return True
     return str(project["owner_id"]) == str(user["id"])
-
-
