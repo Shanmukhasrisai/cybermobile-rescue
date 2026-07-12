@@ -113,5 +113,3 @@ def can_access_project(user: dict[str, Any], project: dict[str, Any] | None) -> 
     return str(project["owner_id"]) == str(user["id"])
 
 
-def _unused(_: Iterable[Any]) -> None:  # keep mypy happy for future extension points
-    return None
