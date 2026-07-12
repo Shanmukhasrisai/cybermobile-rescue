@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
@@ -111,7 +111,3 @@ def can_access_project(user: dict[str, Any], project: dict[str, Any] | None) -> 
     if user["role"] == "admin":
         return True
     return str(project["owner_id"]) == str(user["id"])
-
-
-def _unused(_: Iterable[Any]) -> None:  # keep mypy happy for future extension points
-    return None
