@@ -23,9 +23,7 @@ def report(request: Request, assessment_id: str) -> HTMLResponse:
     p = db.one("SELECT * FROM projects WHERE id = %s", (a["project_id"],))
     if not auth.can_access_project(user, p):
         raise HTTPException(404, "Not found")
-    findings = db.query(
-        "SELECT * FROM findings WHERE assessment_id = %s", (assessment_id,)
-    )
+    findings = db.query("SELECT * FROM findings WHERE assessment_id = %s", (assessment_id,))
     findings.sort(key=lambda f: SEVERITY_ORDER.get(f["severity"], 9))
     counts = {s: 0 for s in SEVERITY_ORDER}
     for f in findings:

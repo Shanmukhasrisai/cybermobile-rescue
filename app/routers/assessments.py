@@ -75,16 +75,12 @@ def detail(request: Request, assessment_id: str) -> HTMLResponse:
 
 
 @router.post("/assessments/{assessment_id}/status")
-def set_status(
-    request: Request, assessment_id: str, status: str = Form(...)
-) -> RedirectResponse:
+def set_status(request: Request, assessment_id: str, status: str = Form(...)) -> RedirectResponse:
     user = auth.require_user(request)
     _load_assessment(assessment_id, user)
     if status not in STATUSES:
         raise HTTPException(400, "Bad status")
-    db.execute(
-        "UPDATE assessments SET status = %s WHERE id = %s", (status, assessment_id)
-    )
+    db.execute("UPDATE assessments SET status = %s WHERE id = %s", (status, assessment_id))
     auth.log_audit(user["id"], "status", "assessment", assessment_id, {"status": status})
     return RedirectResponse(f"/assessments/{assessment_id}", status_code=303)
 

@@ -90,7 +90,13 @@ def create_user(email: str, password: str, role: str = "tester") -> str:
     return str(row["id"])
 
 
-def log_audit(actor_id: str | None, action: str, entity: str, entity_id: str | None = None, meta: dict[str, Any] | None = None) -> None:
+def log_audit(
+    actor_id: str | None,
+    action: str,
+    entity: str,
+    entity_id: str | None = None,
+    meta: dict[str, Any] | None = None,
+) -> None:
     import json
 
     db.execute(

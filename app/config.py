@@ -23,9 +23,7 @@ def load_settings() -> Settings:
     evidence_dir = Path(os.getenv("EVIDENCE_DIR", "./data/evidence")).resolve()
     evidence_dir.mkdir(parents=True, exist_ok=True)
     return Settings(
-        database_url=os.environ.get(
-            "DATABASE_URL", "postgresql://cmpt:cmpt@localhost:5432/cmpt"
-        ),
+        database_url=os.environ.get("DATABASE_URL", "postgresql://cmpt:cmpt@localhost:5432/cmpt"),
         session_secret=os.environ.get("SESSION_SECRET", "dev-insecure-secret"),
         evidence_dir=evidence_dir,
         max_upload_bytes=int(os.getenv("MAX_UPLOAD_MB", "500")) * 1024 * 1024,

@@ -54,7 +54,6 @@ async def upload(
                 raise HTTPException(413, "File too large")
             tmp.write(chunk)
     try:
-
         with tmp_path.open("rb") as fp:
             digest, _ = sha256_stream(fp)
 
@@ -87,7 +86,10 @@ async def upload(
 
         assert row is not None
         auth.log_audit(
-            user["id"], "upload", "evidence", str(row["id"]),
+            user["id"],
+            "upload",
+            "evidence",
+            str(row["id"]),
             {"sha256": digest, "size": size, "mime": mime},
         )
     finally:

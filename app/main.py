@@ -35,21 +35,22 @@ def dashboard(request: Request) -> HTMLResponse:
     user = auth.current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)  # type: ignore[return-value]
-    counts = db.one(
-        """
+    counts = (
+        db.one(
+            """
         SELECT
           (SELECT count(*) FROM projects)   AS projects,
           (SELECT count(*) FROM assessments) AS assessments,
           (SELECT count(*) FROM findings)    AS findings,
           (SELECT count(*) FROM evidence)    AS evidence
         """
-    ) or {}
+        )
+        or {}
+    )
     recent = db.query(
         "SELECT action, entity, entity_id, at FROM audit_log ORDER BY at DESC LIMIT 15"
     )
-    return templates.TemplateResponse(
-        "dashboard.html", _ctx(request, counts=counts, recent=recent)
-    )
+    return templates.TemplateResponse("dashboard.html", _ctx(request, counts=counts, recent=recent))
 
 
 @app.get("/login", response_class=HTMLResponse)
