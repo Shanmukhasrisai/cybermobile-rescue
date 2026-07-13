@@ -246,7 +246,20 @@ psql --version      # expect PostgreSQL 14 or newer
 
 If any check fails, install the missing package for your distribution before running `install.sh`.
 
+### .env preflight
+
+Before `install.sh` initialises the database and before `run.sh` starts the app, a preflight validator runs automatically:
+
+```bash
+./scripts/preflight.sh            # validate ./.env
+ENV_FILE=/path/.env ./scripts/preflight.sh
+./scripts/preflight.sh --strict   # treat warnings as errors
+```
+
+It checks that required variables are set and well-formed (`DATABASE_URL` shape, `SESSION_SECRET` present, not the placeholder, ≥ 32 chars) and sanity-checks common optionals (`EVIDENCE_DIR` writable, `MAX_UPLOAD_MB` positive int, `PORT` in 1–65535). If `pg_isready` is available it also probes PostgreSQL. Exit code `1` = validation failed, `2` = no `.env` and no fallback env vars. Skip on `run.sh` with `SKIP_PREFLIGHT=1` (not recommended).
+
 ---
+
 
 ## Installation
 
