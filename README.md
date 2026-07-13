@@ -521,6 +521,40 @@ requests → `@require_role(...)` gates writes.
 ## Troubleshooting
 
 <details>
+<summary><strong>“destination path ‘cybermobilepentest’ already exists and is not an empty directory”</strong></summary>
+
+This happens when `git clone` tries to create the `cybermobilepentest` folder but a folder with that name already exists.
+
+Choose one of these fixes:
+
+```bash
+# Option 1: remove the old folder (only if you don’t need its contents)
+rm -rf cybermobilepentest
+
+# Then clone again
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
+cd cybermobilepentest
+```
+
+```bash
+# Option 2: rename the existing folder first
+mv cybermobilepentest cybermobilepentest-old
+
+# Then clone again
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
+cd cybermobilepentest
+```
+
+```bash
+# Option 3: clone into a different folder name
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git my-cmpt-copy
+cd my-cmpt-copy
+```
+
+The recommended folder name is `cybermobilepentest` because the rest of the README and the systemd service assume that name. If you use a different name, adjust `cd` commands and paths accordingly.
+</details>
+
+<details>
 <summary><strong>Port 8080 already in use</strong></summary>
 
 ```bash
