@@ -377,10 +377,16 @@ python -m app.cli user add --role admin  # seed the first admin
 
 ## Configuration
 
-All configuration is read from environment variables (via `.env` in
-development). The full list is documented in [`.env.example`](.env.example).
+All configuration is read from environment variables. In development the app
+loads them from a `.env` file in the project root. A template is provided as
+[`.env.example`](.env.example) — you must copy it to `.env` and edit the values
+before the portal can start.
 
-Generate a strong `SESSION_SECRET`:
+`install.sh` copies `.env.example` to `.env` automatically and generates a random
+`SESSION_SECRET`, but it still prompts you to review `DATABASE_URL` before the
+app is started.
+
+Generate a strong `SESSION_SECRET` manually:
 
 ```bash
 python3 -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -390,6 +396,11 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 
 ## Environment Variables
 
+Variables marked **Required** must be set before running the application.
+`install.sh` does not need any environment variables, but it creates `.env` from
+`.env.example` and will fail later if the app is started with an invalid
+`DATABASE_URL`.
+
 | Variable          | Required | Default                                             | Purpose                                                        |
 | ----------------- | :------: | --------------------------------------------------- | -------------------------------------------------------------- |
 | `DATABASE_URL`    | ✅       | `postgresql://cmpt:cmpt@localhost:5432/cmpt`        | PostgreSQL connection string used by the portal and CLI.       |
@@ -398,6 +409,17 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 | `MAX_UPLOAD_MB`   |          | `500`                                               | Maximum upload size (megabytes).                               |
 | `HOST`            |          | `0.0.0.0`                                           | Bind address for uvicorn.                                      |
 | `PORT`            |          | `8080`                                              | Bind port for uvicorn.                                         |
+
+### Pre-run checklist
+
+1. Ensure `.env.example` exists in the project root.
+2. Copy it to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+3. Edit `.env` and set a real `DATABASE_URL`.
+4. Change `SESSION_SECRET` to a long random string (or let `install.sh` generate one).
+5. Verify the PostgreSQL user/database from `DATABASE_URL` exists and is reachable.
 
 ---
 
