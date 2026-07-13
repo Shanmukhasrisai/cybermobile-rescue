@@ -59,10 +59,16 @@ seed_admin() {
   ./.venv/bin/python -m app.cli user add --email "$email" --role admin
 }
 
+preflight() {
+  log "Running .env preflight validation"
+  bash ./scripts/preflight.sh || die "Preflight failed — edit .env and re-run install.sh"
+}
+
 main() {
   [[ "${SKIP_SYSTEM:-0}" = "1" ]] || { need_root; install_deps; }
   setup_venv
   setup_env
+  preflight
   init_db
   seed_admin
   log "Done. Start the portal with: ./run.sh"
