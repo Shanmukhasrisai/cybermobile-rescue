@@ -29,6 +29,7 @@ Python · FastAPI · PostgreSQL · Bash · Docker — no Node toolchain, no clou
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Requirements](#requirements)
+- [Prerequisites](#prerequisites)
 - [Installation](#installation)
   - [Linux](#linux)
   - [Windows (PowerShell)](#windows-powershell)
