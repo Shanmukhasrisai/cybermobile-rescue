@@ -33,7 +33,7 @@ No TODO/FIXME markers, no debug prints, no hardcoded secrets.
 ## Install
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd REPO
 ./install.sh          # or: docker compose up -d
 ./cmpt init-db
