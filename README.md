@@ -190,6 +190,64 @@ on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
 
 ---
 
+## Prerequisites
+
+Before running `install.sh`, make sure these system packages and minimum versions are present. `install.sh` installs them automatically on apt/dnf/pacman systems, but you may need to install them yourself on restricted environments or when using `SKIP_SYSTEM=1`.
+
+### Required runtime
+
+| Dependency | Minimum version | Why it is needed |
+| ---------- | --------------- | ---------------- |
+| Python     | 3.11            | FastAPI app runtime and `python3 -m venv` |
+| PostgreSQL | 14              | Relational database for app data and audit log |
+| Bash       | 4.0             | `install.sh`, `run.sh`, `backup.sh`, and `./cmpt` wrapper |
+| Git        | 2.0             | Cloning the repository |
+
+### System packages by distro
+
+#### Ubuntu / Debian / Kali / Parrot OS
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip \
+                    postgresql-client libpq-dev build-essential git
+```
+
+- `python3-venv` is required to create the `.venv` virtual environment.
+- `libpq-dev` and `build-essential` are required to compile `psycopg` if a wheel is unavailable.
+- `postgresql-client` provides `psql` for `backup.sh` and manual inspection.
+
+#### Fedora
+
+```bash
+sudo dnf install -y python3 python3-pip postgresql libpq-devel gcc git
+```
+
+#### Arch Linux
+
+```bash
+sudo pacman -Sy --noconfirm python python-pip postgresql-libs base-devel git
+```
+
+### Optional but recommended
+
+| Dependency | Minimum version | Purpose |
+| ---------- | --------------- | ------- |
+| Docker     | 24.0            | Containerized deployment via `docker compose` |
+| Docker Compose | v2          | Declared in `docker-compose.yml` |
+
+### Verifying prerequisites
+
+```bash
+python3 --version   # expect 3.11 or newer
+bash --version      # expect 4.0 or newer
+psql --version      # expect PostgreSQL 14 or newer
+```
+
+If any check fails, install the missing package for your distribution before running `install.sh`.
+
+---
+
 ## Installation
 
 ### Linux
