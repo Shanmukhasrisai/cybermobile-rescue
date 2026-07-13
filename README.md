@@ -199,7 +199,7 @@ on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip \
                     postgresql-client libpq-dev build-essential git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 sudo ./install.sh
 ./run.sh
@@ -209,7 +209,7 @@ sudo ./install.sh
 
 ```bash
 sudo dnf install -y python3 python3-pip postgresql libpq-devel gcc git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 sudo ./install.sh
 ./run.sh
@@ -219,7 +219,7 @@ sudo ./install.sh
 
 ```bash
 sudo pacman -Sy --noconfirm python python-pip postgresql-libs base-devel git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 sudo ./install.sh
 ./run.sh
@@ -240,7 +240,7 @@ winget install --id Git.Git -e
 winget install --id Docker.DockerDesktop -e   # optional
 
 # 2. Clone and set up a virtual environment
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -267,7 +267,7 @@ brew install python@3.12 postgresql@16 git
 brew install --cask docker    # optional
 
 # 2. Clone and set up
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 python3 -m venv .venv
 source .venv/bin/activate
@@ -302,7 +302,7 @@ Open <http://localhost:8080>.
 ### Manual (no Docker)
 
 ```bash
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
 cd cybermobilepentest
 python3 -m venv .venv
 source .venv/bin/activate                # Linux/macOS
