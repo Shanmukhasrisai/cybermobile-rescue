@@ -49,5 +49,5 @@ First stable public release.
 - Docker Compose stack, `install.sh`, `run.sh`, `backup.sh`, systemd unit
 - GitHub Actions CI: ruff, mypy, pytest
 
-[1.0.0]: https://github.com/OWNER/REPO/releases/tag/v1.0.0
-[0.1.0]: https://github.com/OWNER/REPO/releases/tag/v0.1.0
+[1.0.0]: https://github.com/Shanmukhasrisai/cybermobilepentest/releases/tag/v1.0.0
+[0.1.0]: https://github.com/Shanmukhasrisai/cybermobilepentest/releases/tag/v0.1.0
