@@ -1,15 +1,28 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>CyberMobilePenTest</title>
-<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;max-width:640px;margin:6rem auto;padding:0 2rem;line-height:1.6}
-code{background:#1e293b;padding:.2rem .4rem;border-radius:.25rem}
-a{color:#22d3ee}</style></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberMobilePenTest</title>
+  <style>
+    body{font-family:system-ui;background:#0f172a;color:#e2e8f0;max-width:720px;margin:6rem auto;padding:0 2rem;line-height:1.6}
+    code,pre{background:#1e293b;border-radius:.25rem}code{padding:.2rem .4rem}pre{padding:1rem;overflow:auto}
+    a{color:#22d3ee}
+  </style>
+</head>
 <body>
-<h1>🛡️ CyberMobilePenTest</h1>
-<p>This project is a <strong>Python + Bash portal for Linux</strong>. There is no in-browser preview — it runs on a real Linux host.</p>
-<h3>Run it</h3>
-<pre><code>docker compose up --build
-# or
+  <h1>🛡️ CyberMobilePenTest</h1>
+  <p>This is a <strong>Python + Bash portal for Linux</strong>. Run it on a Linux host or with Docker Compose.</p>
+  <h2>Clone and configure</h2>
+  <pre><code>git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
+cp .env.example .env
+# Edit .env: set DATABASE_URL and a long random SESSION_SECRET.</code></pre>
+  <h2>Run it</h2>
+  <pre><code>docker compose up --build
+# or, on Ubuntu/Debian/Kali, Fedora, or Arch:
 sudo ./install.sh &amp;&amp; ./run.sh</code></pre>
-<p>Then open <a href="http://localhost:8080">http://localhost:8080</a>.</p>
-<p>See <code>README.md</code> for the full setup, CLI, backup, and systemd instructions.</p>
-</body></html>
+  <p>Then open <a href="http://localhost:8080">http://localhost:8080</a>. Docker Compose initializes the schema automatically.</p>
+  <p>See <code>README.md</code> for setup, CLI, backup, and systemd instructions.</p>
+</body>
+</html>

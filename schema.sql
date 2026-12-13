@@ -1,5 +1,5 @@
 -- CyberMobilePenTest — PostgreSQL schema
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- PostgreSQL 14+ provides gen_random_uuid() without pgcrypto.
 
 DO $$ BEGIN
     CREATE TYPE user_role AS ENUM ('admin','tester','viewer');

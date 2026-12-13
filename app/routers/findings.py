@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
+from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -21,12 +22,12 @@ def _parse_cvss(raw: str) -> Decimal | None:
         v = Decimal(raw)
     except InvalidOperation as e:
         raise HTTPException(400, "Invalid CVSS") from e
-    if v < 0 or v > 10:
-        raise HTTPException(400, "CVSS must be 0.0–10.0")
+    if not v.is_finite() or v < 0 or v > 10:
+        raise HTTPException(400, "CVSS must be a finite number from 0.0 to 10.0")
     return v
 
 
-def _authorize(request: Request, assessment_id: str) -> dict:
+def _authorize(request: Request, assessment_id: UUID) -> dict:
     user = auth.require_user(request)
     a = db.one("SELECT project_id FROM assessments WHERE id = %s", (assessment_id,))
     if not a:
@@ -40,7 +41,7 @@ def _authorize(request: Request, assessment_id: str) -> dict:
 @router.post("/assessments/{assessment_id}/findings")
 def create(
     request: Request,
-    assessment_id: str,
+    assessment_id: UUID,
     title: str = Form(...),
     description: str = Form(""),
     severity: str = Form("med"),
@@ -76,7 +77,7 @@ def create(
 @router.post("/findings/{finding_id}/edit")
 def edit(
     request: Request,
-    finding_id: str,
+    finding_id: UUID,
     title: str = Form(...),
     description: str = Form(""),
     severity: str = Form("med"),
@@ -109,12 +110,12 @@ def edit(
             finding_id,
         ),
     )
-    auth.log_audit(user["id"], "update", "finding", finding_id)
+    auth.log_audit(user["id"], "update", "finding", str(finding_id))
     return RedirectResponse(f"/assessments/{f['assessment_id']}", status_code=303)
 
 
 @router.post("/findings/{finding_id}/delete")
-def delete(request: Request, finding_id: str) -> RedirectResponse:
+def delete(request: Request, finding_id: UUID) -> RedirectResponse:
     f = db.one("SELECT assessment_id FROM findings WHERE id = %s", (finding_id,))
     if not f:
         raise HTTPException(404, "Not found")
@@ -122,5 +123,5 @@ def delete(request: Request, finding_id: str) -> RedirectResponse:
     if user["role"] == "viewer":
         raise HTTPException(403, "Forbidden")
     db.execute("DELETE FROM findings WHERE id = %s", (finding_id,))
-    auth.log_audit(user["id"], "delete", "finding", finding_id)
+    auth.log_audit(user["id"], "delete", "finding", str(finding_id))
     return RedirectResponse(f"/assessments/{f['assessment_id']}", status_code=303)

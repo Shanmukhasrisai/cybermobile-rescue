@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -49,7 +50,7 @@ def create_project(
 
 
 @router.get("/projects/{project_id}", response_class=HTMLResponse)
-def project_detail(request: Request, project_id: str) -> HTMLResponse:
+def project_detail(request: Request, project_id: UUID) -> HTMLResponse:
     user = auth.require_user(request)
     project = db.one("SELECT * FROM projects WHERE id = %s", (project_id,))
     if not auth.can_access_project(user, project):
@@ -64,11 +65,11 @@ def project_detail(request: Request, project_id: str) -> HTMLResponse:
 
 
 @router.post("/projects/{project_id}/delete")
-def delete_project(request: Request, project_id: str) -> RedirectResponse:
+def delete_project(request: Request, project_id: UUID) -> RedirectResponse:
     user = auth.require_user(request)
     project = db.one("SELECT * FROM projects WHERE id = %s", (project_id,))
     if not auth.can_access_project(user, project) or user["role"] == "viewer":
         raise HTTPException(403, "Forbidden")
     db.execute("DELETE FROM projects WHERE id = %s", (project_id,))
-    auth.log_audit(user["id"], "delete", "project", project_id)
+    auth.log_audit(user["id"], "delete", "project", str(project_id))
     return RedirectResponse("/projects", status_code=303)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # CyberMobilePenTest — Linux installer
 set -euo pipefail
+cd "$(dirname "$0")"
 
 log()  { printf "\033[1;36m[cmpt]\033[0m %s\n" "$*"; }
 warn() { printf "\033[1;33m[cmpt]\033[0m %s\n" "$*" >&2; }
@@ -33,14 +34,28 @@ setup_venv() {
   ./.venv/bin/pip install -r requirements.txt
 }
 
+has_env_value() {
+  local key="$1"
+  grep -Eq "^[[:space:]]*(export[[:space:]]+)?${key}=.+" .env
+}
+
 setup_env() {
-  if [[ ! -f .env ]]; then
-    log "Writing .env from template"
+  if [[ ! -f .env ]] || ! has_env_value DATABASE_URL || ! has_env_value SESSION_SECRET; then
+    if [[ -f .env ]]; then
+      warn "Existing .env lacks DATABASE_URL or SESSION_SECRET — regenerating it from .env.example"
+    else
+      log "Writing .env from template"
+    fi
     cp .env.example .env
-    local secret; secret=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))")
-    sed -i "s|change-me-to-a-long-random-string|$secret|" .env
-    warn "Edit .env and set DATABASE_URL before continuing."
   fi
+
+  if grep -q '^SESSION_SECRET=change-me-to-a-long-random-string$' .env; then
+    local secret
+    secret=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
+    sed -i "s|^SESSION_SECRET=.*$|SESSION_SECRET=$secret|" .env
+  fi
+  chmod 600 .env
+  warn "Review .env and set DATABASE_URL for your PostgreSQL server."
 }
 
 init_db() {
@@ -50,13 +65,31 @@ init_db() {
 
 seed_admin() {
   local existing
-  existing=$(./.venv/bin/python -c "from app import db; print(db.one('SELECT count(*) c FROM users')['c'])")
+  existing=$(./.venv/bin/python - <<'PY'
+from app import db
+
+try:
+    print(db.one("SELECT count(*) c FROM users")["c"])
+finally:
+    db.close_pool()
+PY
+)
   if [[ "$existing" != "0" ]]; then
     log "Users already exist — skipping admin seed"
     return
   fi
   read -rp "Admin email: " email
   ./.venv/bin/python -m app.cli user add --email "$email" --role admin
+}
+
+fix_permissions() {
+  mkdir -p "$EVIDENCE_DIR"
+  if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" ]]; then
+    local group
+    group=$(id -gn "$SUDO_USER")
+    chown "$SUDO_USER:$group" .env
+    chown -R "$SUDO_USER:$group" .venv "$EVIDENCE_DIR"
+  fi
 }
 
 preflight() {
@@ -68,10 +101,17 @@ main() {
   [[ "${SKIP_SYSTEM:-0}" = "1" ]] || { need_root; install_deps; }
   setup_venv
   setup_env
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
   preflight
   init_db
   seed_admin
+  fix_permissions
   log "Done. Start the portal with: ./run.sh"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

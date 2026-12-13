@@ -8,7 +8,7 @@
 
 Python · FastAPI · PostgreSQL · Bash · Docker — no Node toolchain, no cloud lock-in.
 
-[![CI](https://github.com/Shanmukhasrisai/cybermobilepentest/actions/workflows/ci.yml/badge.svg)](https://github.com/Shanmukhasrisai/cybermobilepentest/actions/workflows/ci.yml)
+[![CI](https://github.com/Shanmukhasrisai/cybermobile-rescue/actions/workflows/ci.yml/badge.svg)](https://github.com/Shanmukhasrisai/cybermobile-rescue/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -108,8 +108,8 @@ Bash + PostgreSQL: no Node build step, no bundler, no proprietary services.
       └──────────────┘   └──────────────────┘   └─────────────────┘
 ```
 
-Auth is server-side sessions (argon2 + `itsdangerous` signed cookies). RBAC is
-enforced in Python via a `@require_role` decorator. Evidence files are stored
+Auth uses server-side sessions (argon2 + `itsdangerous` signed cookies). RBAC is
+enforced by server-side authorization helpers and role checks on write routes. Evidence files are stored
 on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
 
 ---
@@ -271,8 +271,8 @@ It checks that required variables are set and well-formed (`DATABASE_URL` shape,
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip \
                     postgresql-client libpq-dev build-essential git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 sudo ./install.sh
 ./run.sh
 ```
@@ -281,8 +281,8 @@ sudo ./install.sh
 
 ```bash
 sudo dnf install -y python3 python3-pip postgresql libpq-devel gcc git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 sudo ./install.sh
 ./run.sh
 ```
@@ -291,15 +291,16 @@ sudo ./install.sh
 
 ```bash
 sudo pacman -Sy --noconfirm python python-pip postgresql-libs base-devel git
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 sudo ./install.sh
 ./run.sh
 ```
 
 `install.sh` auto-detects **apt**, **dnf**, and **pacman**. Set
 `SKIP_SYSTEM=1` to skip system package installation if you already have
-Python 3.11+ and libpq.
+Python 3.11+ and libpq. When run through `sudo`, it returns `.env`, `.venv`,
+and the evidence directory to the invoking user so `./run.sh` works without root.
 
 ### Windows (PowerShell)
 
@@ -312,8 +313,8 @@ winget install --id Git.Git -e
 winget install --id Docker.DockerDesktop -e   # optional
 
 # 2. Clone and set up a virtual environment
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -339,8 +340,8 @@ brew install python@3.12 postgresql@16 git
 brew install --cask docker    # optional
 
 # 2. Clone and set up
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -358,7 +359,9 @@ python -m app.cli user add --role admin
 The Compose stack starts PostgreSQL and the app together.
 
 ```bash
-docker compose up --build          # start (foreground)
+cp .env.example .env
+# Edit .env and replace SESSION_SECRET with a long random value.
+docker compose up --build          # initialize the schema and start (foreground)
 docker compose up -d --build       # start (detached)
 docker compose logs -f app         # tail app logs
 docker compose restart app         # restart just the app
@@ -374,8 +377,8 @@ Open <http://localhost:8080>.
 ### Manual (no Docker)
 
 ```bash
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 python3 -m venv .venv
 source .venv/bin/activate                # Linux/macOS
 # .\.venv\Scripts\Activate.ps1           # Windows PowerShell
@@ -395,9 +398,9 @@ loads them from a `.env` file in the project root. A template is provided as
 [`.env.example`](.env.example) — you must copy it to `.env` and edit the values
 before the portal can start.
 
-`install.sh` copies `.env.example` to `.env` automatically and generates a random
-`SESSION_SECRET`, but it still prompts you to review `DATABASE_URL` before the
-app is started.
+`install.sh` copies `.env.example` to `.env` when configuration is absent or
+incomplete, generates a random `SESSION_SECRET`, and warns you to review
+`DATABASE_URL` before preflight and schema initialization.
 
 Generate a strong `SESSION_SECRET` manually:
 
@@ -410,14 +413,15 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ## Environment Variables
 
 Variables marked **Required** must be set before running the application.
-`install.sh` does not need any environment variables, but it creates `.env` from
-`.env.example` and will fail later if the app is started with an invalid
-`DATABASE_URL`.
+`install.sh` creates `.env` from `.env.example` when it is absent or incomplete,
+generates a random `SESSION_SECRET`, exports the values, and runs preflight before
+initializing the schema. PostgreSQL must therefore be reachable through
+`DATABASE_URL` during installation.
 
 | Variable          | Required | Default                                             | Purpose                                                        |
 | ----------------- | :------: | --------------------------------------------------- | -------------------------------------------------------------- |
 | `DATABASE_URL`    | ✅       | `postgresql://cmpt:cmpt@localhost:5432/cmpt`        | PostgreSQL connection string used by the portal and CLI.       |
-| `SESSION_SECRET`  | ✅       | `dev-insecure-secret`                               | Signs session cookies. Use a 48+ char random value in prod.    |
+| `SESSION_SECRET`  | ✅       | `dev-insecure-secret` (app fallback; preflight rejects it) | Signs session cookies. Use a 48+ char random value in prod. |
 | `EVIDENCE_DIR`    |          | `./data/evidence`                                   | Directory for uploaded evidence (content-addressed by SHA-256).|
 | `MAX_UPLOAD_MB`   |          | `500`                                               | Maximum upload size (megabytes).                               |
 | `HOST`            |          | `0.0.0.0`                                           | Bind address for uvicorn.                                      |
@@ -461,9 +465,10 @@ second terminal (see [Testing](#testing)).
    sudo systemctl status cmpt
    ```
 
-4. Schedule `backup.sh` via cron or a systemd timer.
-5. Restrict PostgreSQL access to localhost (or a private network).
-6. Rotate `SESSION_SECRET` if it was ever committed or shared.
+4. The supplied unit assumes user `cmpt` and files in `/opt/cmpt`; create those or adjust `User`, `WorkingDirectory`, and `EnvironmentFile` to match your installation before enabling it.
+5. Schedule `backup.sh` via cron or a systemd timer.
+6. Restrict PostgreSQL access to localhost (or a private network).
+7. Rotate `SESSION_SECRET` if it was ever committed or shared.
 
 ---
 
@@ -479,12 +484,12 @@ suitable for HTMX swaps, not JSON. A dedicated JSON API is **Planned**.
 | GET / POST | `/projects`                         | List / create projects                     |
 | GET    | `/projects/{id}`                        | Project detail                             |
 | POST   | `/projects/{id}/delete`                 | Delete project                             |
-| GET / POST | `/projects/{id}/assessments`        | List / create assessments                  |
+| POST   | `/projects/{id}/assessments`            | Create assessment                          |
 | GET    | `/assessments/{id}`                     | Assessment detail                          |
 | GET / POST | `/assessments/{id}/findings`        | List / create findings                     |
 | POST   | `/findings/{id}/edit`                   | Update finding                             |
 | POST   | `/assessments/{id}/evidence`            | Upload evidence (multipart)                |
-| GET    | `/evidence/{id}/download`               | Signed, audit-logged download              |
+| GET    | `/evidence/{id}/download`               | Authorized, audit-logged download          |
 | GET    | `/assessments/{id}/report`              | Printable HTML report                      |
 
 ---
@@ -494,7 +499,7 @@ suitable for HTMX swaps, not JSON. A dedicated JSON API is **Planned**.
 - Passwords are hashed with **argon2id** (`passlib[argon2]`).
 - Sessions are stored in **signed, httpOnly cookies** (`itsdangerous`, 12-hour
   lifetime).
-- Every mutation is authorized against the user's role via `@require_role`.
+- Every mutation is authorized by server-side role and ownership checks.
 - Row scoping is enforced in SQL against `owner_id` (and team membership when
   added).
 - No client-side auth checks; no role columns on user profiles.
@@ -508,7 +513,7 @@ suitable for HTMX swaps, not JSON. A dedicated JSON API is **Planned**.
 | Password hashing  | argon2id via `passlib[argon2]`                                                 |
 | Session cookies   | signed with `itsdangerous`, httpOnly, 12-hour TTL                              |
 | Authorization     | server-side RBAC (`admin` / `tester` / `viewer`) + row scoping                 |
-| Input validation  | Pydantic models on write paths                                                 |
+| Input validation  | FastAPI form parsing, UUID path validation, explicit field validators         |
 | Upload safety     | SHA-256 content addressing, MIME allowlist, 500 MB cap, path sanitization      |
 | SQL               | parameterized queries only (`psycopg`), no string concatenation                |
 | Audit log         | every login, logout, CRUD, upload, download, delete written to `audit_log`     |
@@ -580,7 +585,9 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 
 ruff check .          # lint
+ruff format --check . # formatting
 mypy app              # type-check
+python -m compileall -q app
 pytest -q             # unit + integration tests
 pytest --cov=app      # with coverage (requires pytest-cov)
 ```
@@ -608,44 +615,44 @@ CI runs `ruff`, `mypy`, and `pytest` on every push and pull request — see
 
 **Auth flow:** `POST /login` verifies argon2 hash → sets signed session
 cookie → `app/auth.py` `current_user` dependency reads it on subsequent
-requests → `@require_role(...)` gates writes.
+requests → server-side role and ownership checks gate writes.
 
 ---
 
 ## Troubleshooting
 
 <details>
-<summary><strong>“destination path ‘cybermobilepentest’ already exists and is not an empty directory”</strong></summary>
+<summary><strong>“destination path ‘cybermobile-rescue’ already exists and is not an empty directory”</strong></summary>
 
-This happens when `git clone` tries to create the `cybermobilepentest` folder but a folder with that name already exists.
+This happens when `git clone` tries to create the `cybermobile-rescue` folder but a folder with that name already exists.
 
 Choose one of these fixes:
 
 ```bash
 # Option 1: remove the old folder (only if you don’t need its contents)
-rm -rf cybermobilepentest
+rm -rf cybermobile-rescue
 
 # Then clone again
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 ```
 
 ```bash
 # Option 2: rename the existing folder first
-mv cybermobilepentest cybermobilepentest-old
+mv cybermobile-rescue cybermobile-rescue-old
 
 # Then clone again
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 ```
 
 ```bash
 # Option 3: clone into a different folder name
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git my-cmpt-copy
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git my-cmpt-copy
 cd my-cmpt-copy
 ```
 
-The recommended folder name is `cybermobilepentest` because the rest of the README and the systemd service assume that name. If you use a different name, adjust `cd` commands and paths accordingly.
+The recommended folder name is `cybermobile-rescue` because the rest of the README and the systemd service assume that name. If you use a different name, adjust `cd` commands and paths accordingly.
 </details>
 
 <details>

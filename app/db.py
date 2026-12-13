@@ -27,6 +27,13 @@ def get_pool() -> ConnectionPool:
     return _pool
 
 
+def close_pool() -> None:
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None
+
+
 @contextmanager
 def conn() -> Iterator[psycopg.Connection[Any]]:
     with get_pool().connection() as c:

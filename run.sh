@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-[[ -f .env ]] && set -a && . ./.env && set +a
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 if [[ "${SKIP_PREFLIGHT:-0}" != "1" ]]; then
   bash ./scripts/preflight.sh
 fi
-HOST="${HOST:-0.0.0.0}"; PORT="${PORT:-8080}"
-exec ./.venv/bin/uvicorn app.main:app --host "$HOST" --port "$PORT" "$@"
+export EVIDENCE_DIR="${EVIDENCE_DIR:-./data/evidence}"
+mkdir -p "$EVIDENCE_DIR"
+HOST="${HOST:-0.0.0.0}"
+PORT="${PORT:-8080}"
+exec ./.venv/bin/python -m uvicorn app.main:app --host "$HOST" --port "$PORT" "$@"

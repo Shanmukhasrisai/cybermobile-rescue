@@ -13,8 +13,8 @@ Linux-native mobile pentest portal built with Python, FastAPI, and PostgreSQL.
 ## Development setup
 
 ```bash
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd cybermobilepentest
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt

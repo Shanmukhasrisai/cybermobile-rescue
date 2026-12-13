@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -18,7 +19,7 @@ def _ctx(request: Request, **extra: object) -> dict[str, object]:
     return {"request": request, "user": auth.current_user(request), **extra}
 
 
-def _load_assessment(assessment_id: str, user: dict) -> tuple[dict, dict]:
+def _load_assessment(assessment_id: UUID, user: dict) -> tuple[dict, dict]:
     a = db.one("SELECT * FROM assessments WHERE id = %s", (assessment_id,))
     if not a:
         raise HTTPException(404, "Not found")
@@ -30,7 +31,7 @@ def _load_assessment(assessment_id: str, user: dict) -> tuple[dict, dict]:
 
 @router.post("/projects/{project_id}/assessments")
 def create_assessment(
-    request: Request, project_id: str, title: str = Form(...)
+    request: Request, project_id: UUID, title: str = Form(...)
 ) -> RedirectResponse:
     user = auth.require_user(request)
     if user["role"] == "viewer":
@@ -48,7 +49,7 @@ def create_assessment(
 
 
 @router.get("/assessments/{assessment_id}", response_class=HTMLResponse)
-def detail(request: Request, assessment_id: str) -> HTMLResponse:
+def detail(request: Request, assessment_id: UUID) -> HTMLResponse:
     user = auth.require_user(request)
     a, p = _load_assessment(assessment_id, user)
     findings = db.query(
@@ -75,22 +76,24 @@ def detail(request: Request, assessment_id: str) -> HTMLResponse:
 
 
 @router.post("/assessments/{assessment_id}/status")
-def set_status(request: Request, assessment_id: str, status: str = Form(...)) -> RedirectResponse:
+def set_status(request: Request, assessment_id: UUID, status: str = Form(...)) -> RedirectResponse:
     user = auth.require_user(request)
+    if user["role"] == "viewer":
+        raise HTTPException(403, "Viewers cannot change assessment status")
     _load_assessment(assessment_id, user)
     if status not in STATUSES:
         raise HTTPException(400, "Bad status")
     db.execute("UPDATE assessments SET status = %s WHERE id = %s", (status, assessment_id))
-    auth.log_audit(user["id"], "status", "assessment", assessment_id, {"status": status})
+    auth.log_audit(user["id"], "status", "assessment", str(assessment_id), {"status": status})
     return RedirectResponse(f"/assessments/{assessment_id}", status_code=303)
 
 
 @router.post("/assessments/{assessment_id}/delete")
-def delete(request: Request, assessment_id: str) -> RedirectResponse:
+def delete(request: Request, assessment_id: UUID) -> RedirectResponse:
     user = auth.require_user(request)
     a, _ = _load_assessment(assessment_id, user)
     if user["role"] == "viewer":
         raise HTTPException(403, "Forbidden")
     db.execute("DELETE FROM assessments WHERE id = %s", (assessment_id,))
-    auth.log_audit(user["id"], "delete", "assessment", assessment_id)
+    auth.log_audit(user["id"], "delete", "assessment", str(assessment_id))
     return RedirectResponse(f"/projects/{a['project_id']}", status_code=303)

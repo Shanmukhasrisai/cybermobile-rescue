@@ -33,12 +33,15 @@ No TODO/FIXME markers, no debug prints, no hardcoded secrets.
 ## Install
 
 ```bash
-git clone https://github.com/Shanmukhasrisai/cybermobilepentest.git
-cd REPO
-./install.sh          # or: docker compose up -d
-./cmpt init-db
-./cmpt create-user admin --role admin
+git clone https://github.com/Shanmukhasrisai/cybermobile-rescue.git
+cd cybermobile-rescue
+cp .env.example .env  # edit DATABASE_URL and SESSION_SECRET
+./install.sh          # initializes the schema and prompts for the first admin
 ./run.sh
+
+# Docker alternative (schema initializes automatically):
+docker compose up -d --build
+docker compose exec app python -m app.cli user add --role admin
 ```
 
 Full instructions for Ubuntu, Fedora, Arch, Windows (PowerShell), and macOS live in the [README](../README.md).
@@ -52,6 +55,7 @@ Full instructions for Ubuntu, Fedora, Arch, Windows (PowerShell), and macOS live
 ```bash
 ruff check . && ruff format --check .
 mypy app
+python -m compileall -q app
 pytest -q
 npm run build   # emits dist/index.html
 ```

@@ -1,19 +1,17 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from functools import wraps
 from typing import Any
 
 from fastapi import HTTPException, Request
-from fastapi.responses import RedirectResponse
-from itsdangerous import BadSignature, URLSafeSerializer
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from . import db
 from .config import settings
 from .security import hash_password, verify_password
 
 SESSION_COOKIE = "cmpt_session"
-_serializer = URLSafeSerializer(settings.session_secret, salt="cmpt-session")
+SESSION_MAX_AGE = 60 * 60 * 12
+_serializer = URLSafeTimedSerializer(settings.session_secret, salt="cmpt-session")
 
 
 def sign_session(user_id: str) -> str:
@@ -24,10 +22,12 @@ def read_session(token: str | None) -> str | None:
     if not token:
         return None
     try:
-        data = _serializer.loads(token)
-        return str(data.get("uid")) or None
+        data = _serializer.loads(token, max_age=SESSION_MAX_AGE)
     except BadSignature:
         return None
+    if not isinstance(data, dict) or not isinstance(data.get("uid"), str):
+        return None
+    return data["uid"] or None
 
 
 def current_user(request: Request) -> dict[str, Any] | None:
@@ -44,31 +44,6 @@ def require_user(request: Request) -> dict[str, Any]:
     return user
 
 
-def require_role(*roles: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    role_set = set(roles)
-
-    def deco(fn: Callable[..., Any]) -> Callable[..., Any]:
-        @wraps(fn)
-        async def wrapper(request: Request, *args: Any, **kwargs: Any) -> Any:
-            user = current_user(request)
-            if not user:
-                return RedirectResponse("/login", status_code=303)
-            if role_set and user["role"] not in role_set:
-                raise HTTPException(status_code=403, detail="Forbidden")
-            request.state.user = user
-            return await _maybe_await(fn(request, *args, **kwargs))
-
-        return wrapper
-
-    return deco
-
-
-async def _maybe_await(v: Any) -> Any:
-    if hasattr(v, "__await__"):
-        return await v
-    return v
-
-
 def authenticate(email: str, password: str) -> dict[str, Any] | None:
     row = db.one(
         "SELECT id, email, password_hash, role FROM users WHERE email = %s",
@@ -76,7 +51,7 @@ def authenticate(email: str, password: str) -> dict[str, Any] | None:
     )
     if not row or not verify_password(password, row["password_hash"]):
         return None
-    return {"id": row["id"], "email": row["email"], "role": row["role"]}
+    return {"id": str(row["id"]), "email": row["email"], "role": row["role"]}
 
 
 def create_user(email: str, password: str, role: str = "tester") -> str:

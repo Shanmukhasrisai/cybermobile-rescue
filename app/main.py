@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
@@ -13,7 +15,14 @@ from .routers import assessments, evidence, findings, projects, reports
 BASE = Path(__file__).parent.parent
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 
-app = FastAPI(title="CyberMobilePenTest", docs_url=None, redoc_url=None)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    db.close_pool()
+
+
+app = FastAPI(title="CyberMobilePenTest", docs_url=None, redoc_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 
@@ -35,21 +44,41 @@ def dashboard(request: Request) -> HTMLResponse:
     user = auth.current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)  # type: ignore[return-value]
-    counts = (
-        db.one(
+    if user["role"] == "admin":
+        counts = db.one(
             """
-        SELECT
-          (SELECT count(*) FROM projects)   AS projects,
-          (SELECT count(*) FROM assessments) AS assessments,
-          (SELECT count(*) FROM findings)    AS findings,
-          (SELECT count(*) FROM evidence)    AS evidence
-        """
+            SELECT
+              (SELECT count(*) FROM projects) AS projects,
+              (SELECT count(*) FROM assessments) AS assessments,
+              (SELECT count(*) FROM findings) AS findings,
+              (SELECT count(*) FROM evidence) AS evidence
+            """
         )
-        or {}
-    )
-    recent = db.query(
-        "SELECT action, entity, entity_id, at FROM audit_log ORDER BY at DESC LIMIT 15"
-    )
+        recent = db.query(
+            "SELECT action, entity, entity_id, at FROM audit_log ORDER BY at DESC LIMIT 15"
+        )
+    else:
+        counts = db.one(
+            """
+            SELECT
+              (SELECT count(*) FROM projects WHERE owner_id = %s) AS projects,
+              (SELECT count(*) FROM assessments a
+                JOIN projects p ON p.id = a.project_id WHERE p.owner_id = %s) AS assessments,
+              (SELECT count(*) FROM findings f
+                JOIN assessments a ON a.id = f.assessment_id
+                JOIN projects p ON p.id = a.project_id WHERE p.owner_id = %s) AS findings,
+              (SELECT count(*) FROM evidence e
+                JOIN assessments a ON a.id = e.assessment_id
+                JOIN projects p ON p.id = a.project_id WHERE p.owner_id = %s) AS evidence
+            """,
+            (user["id"], user["id"], user["id"], user["id"]),
+        )
+        recent = db.query(
+            "SELECT action, entity, entity_id, at FROM audit_log "
+            "WHERE actor_id = %s ORDER BY at DESC LIMIT 15",
+            (user["id"],),
+        )
+    counts = counts or {}
     return templates.TemplateResponse("dashboard.html", _ctx(request, counts=counts, recent=recent))
 
 
@@ -73,7 +102,7 @@ def login_submit(
         auth.sign_session(user["id"]),
         httponly=True,
         samesite="lax",
-        max_age=60 * 60 * 12,
+        max_age=auth.SESSION_MAX_AGE,
     )
     auth.log_audit(user["id"], "login", "user", user["id"])
     return resp  # type: ignore[return-value]

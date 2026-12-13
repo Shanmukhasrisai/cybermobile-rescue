@@ -81,7 +81,10 @@ def build() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build().parse_args(argv)
-    return int(args.fn(args))
+    try:
+        return int(args.fn(args))
+    finally:
+        db.close_pool()
 
 
 if __name__ == "__main__":

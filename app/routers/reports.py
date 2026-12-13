@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -15,7 +16,7 @@ SEVERITY_ORDER = {"crit": 1, "high": 2, "med": 3, "low": 4, "info": 5}
 
 
 @router.get("/assessments/{assessment_id}/report", response_class=HTMLResponse)
-def report(request: Request, assessment_id: str) -> HTMLResponse:
+def report(request: Request, assessment_id: UUID) -> HTMLResponse:
     user = auth.require_user(request)
     a = db.one("SELECT * FROM assessments WHERE id = %s", (assessment_id,))
     if not a:

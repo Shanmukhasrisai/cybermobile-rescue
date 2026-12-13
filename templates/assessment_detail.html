@@ -10,12 +10,16 @@
     <div class="text-xs text-slate-400 mt-1">Created {{ assessment.created_at.strftime('%Y-%m-%d') }}</div>
   </div>
   <div class="flex items-center gap-2">
+    {% if user.role != 'viewer' %}
     <form method="post" action="/assessments/{{ assessment.id }}/status" class="flex items-center gap-2">
       <select name="status" class="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-sm">
         {% for s in statuses %}<option value="{{ s }}" {% if s == assessment.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
       </select>
       <button class="text-sm bg-slate-800 hover:bg-slate-700 rounded px-3 py-1">Save</button>
     </form>
+    {% else %}
+    <span class="text-sm uppercase text-slate-400">{{ assessment.status }}</span>
+    {% endif %}
     <a href="/assessments/{{ assessment.id }}/report" target="_blank"
        class="text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-1">Report</a>
   </div>
