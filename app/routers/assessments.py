@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import auth, db
+from ..artifacts import delete_with_artifacts
 from .common import MASVS_CATEGORIES, ctx, load_assessment, load_project, require_write, templates
 
 router = APIRouter()
@@ -124,10 +124,17 @@ def delete(request: Request, assessment_id: UUID) -> RedirectResponse:
     user = auth.require_user(request)
     assessment, _ = load_assessment(assessment_id, user)
     require_write(user)
-    evidence = db.query("SELECT sha256,path FROM evidence WHERE assessment_id=%s", (assessment_id,))
-    db.execute("DELETE FROM assessments WHERE id=%s", (assessment_id,))
-    for item in evidence:
-        if not db.one("SELECT 1 FROM evidence WHERE sha256=%s LIMIT 1", (item["sha256"],)):
-            Path(item["path"]).unlink(missing_ok=True)
-    auth.log_audit(user["id"], "delete", "assessment", str(assessment_id))
+    evidence = db.query(
+        "SELECT id,sha256,path FROM evidence WHERE assessment_id=%s", (assessment_id,)
+    )
+    delete_with_artifacts(
+        "DELETE FROM assessments WHERE id=%s",
+        (assessment_id,),
+        evidence,
+        user["id"],
+        "assessment",
+        str(assessment_id),
+        assessment_ids=[assessment_id],
+        selector=("SELECT id,sha256,path FROM evidence WHERE assessment_id=%s", (assessment_id,)),
+    )
     return RedirectResponse(f"/projects/{assessment['project_id']}", status_code=303)

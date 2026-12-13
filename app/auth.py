@@ -71,10 +71,13 @@ def log_audit(
     entity: str,
     entity_id: str | None = None,
     meta: dict[str, Any] | None = None,
+    *,
+    cursor: Any = None,
 ) -> None:
     import json
 
-    db.execute(
+    execute = cursor.execute if cursor is not None else db.execute
+    execute(
         "INSERT INTO audit_log(actor_id, action, entity, entity_id, meta) VALUES (%s, %s, %s, %s, %s::jsonb)",
         (actor_id, action, entity, entity_id, json.dumps(meta or {})),
     )

@@ -1,19 +1,19 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import tempfile
-import zipfile
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
-from psycopg.errors import UniqueViolation
 
 from .. import auth, db
-from ..binary_parsers import analyze_apk, analyze_ipa
+from ..artifacts import delete_with_artifacts, insert_evidence, published_artifact
 from ..config import settings
+from ..parser_runner import parse_package
 from ..security import safe_filename, sha256_stream
 from .common import assessment_options, ctx, load_assessment, require_write, templates
 
@@ -75,76 +75,89 @@ async def upload(
                     raise HTTPException(413, "File too large")
                 tmp.write(chunk)
         try:
-            result = analyze_apk(tmp_path) if kind == "apk" else analyze_ipa(tmp_path)
-        except (ValueError, zipfile.BadZipFile) as exc:
-            raise HTTPException(422, f"Invalid {kind.upper()} package: {exc}") from exc
+            result = await asyncio.to_thread(parse_package, kind, tmp_path)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
         with tmp_path.open("rb") as stream:
             digest, _ = sha256_stream(stream)
         final = settings.evidence_dir / digest
-        if not final.exists():
-            tmp_path.rename(final)
         try:
-            evidence = db.one(
-                "INSERT INTO evidence(assessment_id,filename,mime,size_bytes,sha256,path,uploaded_by,tags,notes) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
-                (
-                    assessment_id,
-                    filename,
-                    "application/vnd.android.package-archive"
-                    if kind == "apk"
-                    else "application/octet-stream",
-                    size,
-                    digest,
-                    str(final),
+            with published_artifact(tmp_path, final, digest, assessment_id) as cur:
+                evidence = insert_evidence(
+                    cur,
+                    (
+                        assessment_id,
+                        None,
+                        filename,
+                        "application/vnd.android.package-archive"
+                        if kind == "apk"
+                        else "application/octet-stream",
+                        size,
+                        digest,
+                        str(final),
+                        user["id"],
+                        [kind, "static-analysis"],
+                        f"{kind.upper()} static analysis artifact",
+                    ),
+                )
+                cur.execute(
+                    "INSERT INTO binary_analyses(assessment_id,evidence_id,platform,original_filename,"
+                    "sha256,size_bytes,package_name,app_name,version_name,min_sdk,target_sdk,debuggable,"
+                    "allow_backup,permissions,exported_components,plist,entitlements,ats,url_schemes,"
+                    "security_checks,binary_checks) VALUES (" + ",".join(["%s"] * 21) + ") "
+                    "ON CONFLICT (assessment_id,sha256) DO NOTHING RETURNING id",
+                    (
+                        assessment_id,
+                        evidence["id"],
+                        kind,
+                        filename,
+                        digest,
+                        size,
+                        result["package_name"],
+                        result["app_name"],
+                        result["version_name"],
+                        result["min_sdk"],
+                        result["target_sdk"],
+                        result["debuggable"],
+                        result["allow_backup"],
+                        result["permissions"],
+                        json.dumps(result["exported_components"]),
+                        json.dumps(result["plist"]),
+                        json.dumps(result["entitlements"]),
+                        json.dumps(result["ats"]),
+                        result["url_schemes"],
+                        json.dumps(result["security_checks"]),
+                        json.dumps(result["binary_checks"]),
+                    ),
+                )
+                analysis = cur.fetchone()
+                if analysis is None:
+                    cur.execute(
+                        "SELECT id FROM binary_analyses WHERE assessment_id=%s AND sha256=%s",
+                        (assessment_id, digest),
+                    )
+                    analysis = cur.fetchone()
+                if analysis is None:
+                    raise RuntimeError("Analysis disappeared during save")
+                if evidence["new_record"]:
+                    auth.log_audit(
+                        user["id"],
+                        "upload",
+                        "evidence",
+                        str(evidence["id"]),
+                        {"sha256": digest, "size": size},
+                        cursor=cur,
+                    )
+                auth.log_audit(
                     user["id"],
-                    [kind, "static-analysis"],
-                    f"{kind.upper()} static analysis artifact",
-                ),
-            )
-            assert evidence is not None
-            analysis = db.one(
-                """
-                INSERT INTO binary_analyses(
-                  assessment_id,evidence_id,platform,original_filename,sha256,size_bytes,
-                  package_name,app_name,version_name,min_sdk,target_sdk,debuggable,allow_backup,
-                  permissions,exported_components,plist,entitlements,ats,url_schemes,security_checks,binary_checks
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                RETURNING id
-                """,
-                (
-                    assessment_id,
-                    evidence["id"],
+                    "analyze",
                     kind,
-                    filename,
-                    digest,
-                    size,
-                    result["package_name"],
-                    result["app_name"],
-                    result["version_name"],
-                    result["min_sdk"],
-                    result["target_sdk"],
-                    result["debuggable"],
-                    result["allow_backup"],
-                    result["permissions"],
-                    json.dumps(result["exported_components"]),
-                    json.dumps(result["plist"]),
-                    json.dumps(result["entitlements"]),
-                    json.dumps(result["ats"]),
-                    result["url_schemes"],
-                    json.dumps(result["security_checks"]),
-                    json.dumps(result["binary_checks"]),
-                ),
-            )
-        except UniqueViolation:
-            return RedirectResponse(f"/analysis/{kind}", status_code=303)
-        assert analysis is not None
-        auth.log_audit(
-            user["id"],
-            "analyze",
-            kind,
-            str(analysis["id"]),
-            {"sha256": digest, "package": result["package_name"]},
-        )
+                    str(analysis["id"]),
+                    {"sha256": digest, "package": result["package_name"]},
+                    cursor=cur,
+                )
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         return RedirectResponse(f"/analysis/item/{analysis['id']}", status_code=303)
     finally:
         if tmp_path is not None:
@@ -169,12 +182,13 @@ def delete(request: Request, analysis_id: UUID) -> RedirectResponse:
     analysis = _load_analysis(analysis_id, user)
     kind = analysis["platform"]
     evidence_id = analysis["evidence_id"]
-    db.execute("DELETE FROM binary_analyses WHERE id=%s", (analysis_id,))
-    evidence = db.one("SELECT sha256,path FROM evidence WHERE id=%s", (evidence_id,))
-    db.execute("DELETE FROM evidence WHERE id=%s", (evidence_id,))
-    if evidence and not db.one(
-        "SELECT 1 FROM evidence WHERE sha256=%s LIMIT 1", (evidence["sha256"],)
-    ):
-        Path(evidence["path"]).unlink(missing_ok=True)
-    auth.log_audit(user["id"], "delete", kind, str(analysis_id))
+    evidence = db.one("SELECT id,sha256,path FROM evidence WHERE id=%s", (evidence_id,))
+    delete_with_artifacts(
+        "DELETE FROM evidence WHERE id=%s",
+        (evidence_id,),
+        [evidence] if evidence else [],
+        user["id"],
+        kind,
+        str(analysis_id),
+    )
     return RedirectResponse(f"/analysis/{kind}", status_code=303)

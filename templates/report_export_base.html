@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CyberMobile Rescue Report{% endblock %}</title>
+<style>{{ report_css|safe }}
+body { padding: 32px; } .report { max-width: 1100px; margin: auto; }
+@media print { body { padding: 0; } article, tr { break-inside: avoid; } }
+</style>
+</head>
+<body><main>{% block content %}{% endblock %}</main></body>
+</html>

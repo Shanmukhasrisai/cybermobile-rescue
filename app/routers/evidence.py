@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 import tempfile
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import quote
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from psycopg.errors import UniqueViolation
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
+from starlette.background import BackgroundTask
 
 from .. import auth, db
+from ..artifacts import delete_with_artifacts, insert_evidence, published_artifact
 from ..config import settings
 from ..security import mime_allowed, safe_filename, sha256_stream
 from .common import (
@@ -51,10 +53,13 @@ def vault(request: Request, selected: UUID | None = None) -> HTMLResponse:
         f"{scope} ORDER BY e.created_at DESC",
         params,
     )
+    for row in rows:
+        row["available"] = _available(row["path"])
     selected_evidence = _load_evidence(selected, user) if selected else (rows[0] if rows else None)
     activity = []
     text_preview = None
     if selected_evidence:
+        selected_evidence["available"] = _available(selected_evidence["path"])
         activity = db.query(
             "SELECT action,at,meta FROM audit_log WHERE entity='evidence' AND entity_id=%s ORDER BY at DESC LIMIT 30",
             (str(selected_evidence["id"]),),
@@ -64,10 +69,14 @@ def vault(request: Request, selected: UUID | None = None) -> HTMLResponse:
             "application/xml",
             "text/xml",
         ):
-            with Path(selected_evidence["path"]).open(
-                "r", encoding="utf-8", errors="replace"
-            ) as stream:
-                text_preview = stream.read(262144)
+            try:
+                with Path(selected_evidence["path"]).open(
+                    "r", encoding="utf-8", errors="replace"
+                ) as stream:
+                    text_preview = stream.read(262144)
+            except OSError:
+                selected_evidence["available"] = False
+                text_preview = "Artifact unavailable. Restore the evidence file from backup."
     return templates.TemplateResponse(
         "evidence.html",
         ctx(
@@ -111,40 +120,33 @@ async def upload(
         with tmp_path.open("rb") as stream:
             digest, _ = sha256_stream(stream)
         final = settings.evidence_dir / digest
-        if final.exists():
-            tmp_path.unlink(missing_ok=True)
-        else:
-            tmp_path.rename(final)
         try:
-            row = db.one(
-                """
-                INSERT INTO evidence(assessment_id,finding_id,filename,mime,size_bytes,sha256,path,
-                  uploaded_by,tags,notes)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id
-                """,
-                (
-                    assessment_id,
-                    linked_finding,
-                    safe_filename(file.filename or "upload.bin"),
-                    mime,
-                    size,
-                    digest,
-                    str(final),
+            with published_artifact(tmp_path, final, digest, assessment_id) as cur:
+                row = insert_evidence(
+                    cur,
+                    (
+                        assessment_id,
+                        linked_finding,
+                        safe_filename(file.filename or "upload.bin"),
+                        mime,
+                        size,
+                        digest,
+                        str(final),
+                        user["id"],
+                        parse_tags(tags),
+                        notes.strip() or None,
+                    ),
+                )
+                auth.log_audit(
                     user["id"],
-                    parse_tags(tags),
-                    notes.strip() or None,
-                ),
-            )
-        except UniqueViolation:
-            return RedirectResponse(f"/assessments/{assessment_id}", status_code=303)
-        assert row is not None
-        auth.log_audit(
-            user["id"],
-            "upload",
-            "evidence",
-            str(row["id"]),
-            {"sha256": digest, "size": size, "mime": mime},
-        )
+                    "upload" if row["new_record"] else "reuse",
+                    "evidence",
+                    str(row["id"]),
+                    {"sha256": digest, "size": size, "mime": mime},
+                    cursor=cur,
+                )
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         return RedirectResponse(f"/evidence?selected={row['id']}", status_code=303)
     finally:
         if tmp_path is not None:
@@ -166,37 +168,117 @@ def update_metadata(
     if captured_at:
         try:
             captured = datetime.fromisoformat(captured_at)
+            if captured.tzinfo is None:
+                captured = captured.replace(tzinfo=UTC)
         except ValueError as exc:
             raise HTTPException(400, "Invalid capture timestamp") from exc
-    db.execute(
-        "UPDATE evidence SET tags=%s,notes=%s,captured_at=COALESCE(%s,captured_at) WHERE id=%s",
-        (parse_tags(tags), notes.strip() or None, captured, evidence_id),
-    )
-    auth.log_audit(user["id"], "update", "evidence", str(evidence_id))
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute(
+            "SELECT tags,notes,captured_at FROM evidence WHERE id=%s FOR UPDATE", (evidence_id,)
+        )
+        before = cur.fetchone()
+        if before is None:
+            raise HTTPException(404, "Evidence not found")
+        after = {
+            "tags": parse_tags(tags),
+            "notes": notes.strip() or None,
+            "captured_at": captured or before["captured_at"],
+        }
+        cur.execute(
+            "UPDATE evidence SET tags=%s,notes=%s,captured_at=%s WHERE id=%s",
+            (after["tags"], after["notes"], after["captured_at"], evidence_id),
+        )
+        auth.log_audit(
+            user["id"],
+            "update",
+            "evidence",
+            str(evidence_id),
+            {"before": _metadata_json(before), "after": _metadata_json(after)},
+            cursor=cur,
+        )
     return RedirectResponse(f"/evidence?selected={evidence['id']}", status_code=303)
 
 
-@router.get("/evidence/{evidence_id}/preview")
-def preview(request: Request, evidence_id: UUID) -> FileResponse:
-    user = auth.require_user(request)
-    evidence = _load_evidence(evidence_id, user)
-    auth.log_audit(user["id"], "preview", "evidence", str(evidence_id))
-    return FileResponse(
-        evidence["path"],
+def _available(path: str) -> bool:
+    try:
+        with Path(path).open("rb"):
+            return True
+    except OSError:
+        return False
+
+
+def _metadata_json(values: dict) -> dict:
+    return {
+        key: value.isoformat() if isinstance(value, datetime) else value
+        for key, value in values.items()
+    }
+
+
+def _file_response(evidence: dict, user: dict, action: str) -> StreamingResponse:
+    stream = None
+    try:
+        with db.digest_locks([evidence["sha256"]]) as c:
+            try:
+                stream = Path(evidence["path"]).open("rb")  # noqa: SIM115 - owned by streaming iterator
+            except OSError as exc:
+                raise HTTPException(404, "Artifact unavailable; restore it from backup") from exc
+            with c.transaction(), c.cursor() as cur:
+                cur.execute("SELECT 1 FROM evidence WHERE id=%s", (evidence["id"],))
+                if not cur.fetchone():
+                    raise HTTPException(404, "Evidence no longer exists")
+                if action == "download":
+                    digest, _ = sha256_stream(stream)
+                    if digest != evidence["sha256"]:
+                        raise HTTPException(409, "Artifact integrity verification failed")
+                    stream.seek(0)
+                auth.log_audit(
+                    user["id"],
+                    action,
+                    "evidence",
+                    str(evidence["id"]),
+                    {"sha256_verified": action == "download"},
+                    cursor=cur,
+                )
+    except OSError as exc:
+        if stream is not None:
+            stream.close()
+        raise HTTPException(404, "Artifact unreadable; restore it from backup") from exc
+    except BaseException:
+        if stream is not None:
+            stream.close()
+        raise
+    opened = stream
+
+    def chunks():
+        try:
+            while chunk := opened.read(1024 * 1024):
+                yield chunk
+        finally:
+            opened.close()
+
+    disposition = "attachment" if action == "download" else "inline"
+    return StreamingResponse(
+        chunks(),
+        background=BackgroundTask(opened.close),
         media_type=evidence["mime"],
-        filename=evidence["filename"],
-        content_disposition_type="inline",
+        headers={
+            "Content-Disposition": f"{disposition}; filename*=UTF-8''{quote(evidence['filename'])}",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
     )
+
+
+@router.get("/evidence/{evidence_id}/preview")
+def preview(request: Request, evidence_id: UUID) -> StreamingResponse:
+    user = auth.require_user(request)
+    return _file_response(_load_evidence(evidence_id, user), user, "preview")
 
 
 @router.get("/evidence/{evidence_id}/download")
-def download(request: Request, evidence_id: UUID) -> FileResponse:
+def download(request: Request, evidence_id: UUID) -> StreamingResponse:
     user = auth.require_user(request)
-    evidence = _load_evidence(evidence_id, user)
-    auth.log_audit(user["id"], "download", "evidence", str(evidence_id))
-    return FileResponse(
-        evidence["path"], media_type=evidence["mime"], filename=evidence["filename"]
-    )
+    return _file_response(_load_evidence(evidence_id, user), user, "download")
 
 
 @router.post("/evidence/{evidence_id}/delete")
@@ -207,8 +289,13 @@ def delete(request: Request, evidence_id: UUID) -> RedirectResponse:
     analysis = db.one("SELECT 1 FROM binary_analyses WHERE evidence_id=%s", (evidence_id,))
     if analysis:
         raise HTTPException(409, "Delete the associated binary analysis first")
-    db.execute("DELETE FROM evidence WHERE id=%s", (evidence_id,))
-    if not db.one("SELECT 1 FROM evidence WHERE sha256=%s LIMIT 1", (evidence["sha256"],)):
-        Path(evidence["path"]).unlink(missing_ok=True)
-    auth.log_audit(user["id"], "delete", "evidence", str(evidence_id))
+    delete_with_artifacts(
+        "DELETE FROM evidence WHERE id=%s",
+        (evidence_id,),
+        [evidence],
+        user["id"],
+        "evidence",
+        str(evidence_id),
+        protect_analysis=True,
+    )
     return RedirectResponse("/evidence", status_code=303)

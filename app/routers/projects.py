@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import auth, db
+from ..artifacts import delete_with_artifacts
 from .common import ctx, load_project, parse_csv, require_write, templates
 
 router = APIRouter()
@@ -125,13 +125,25 @@ def delete_project(request: Request, project_id: UUID) -> RedirectResponse:
     load_project(project_id, user)
     require_write(user)
     evidence = db.query(
-        "SELECT e.sha256,e.path FROM evidence e JOIN assessments a ON a.id=e.assessment_id "
+        "SELECT e.id,e.sha256,e.path FROM evidence e JOIN assessments a ON a.id=e.assessment_id "
         "WHERE a.project_id=%s",
         (project_id,),
     )
-    db.execute("DELETE FROM projects WHERE id = %s", (project_id,))
-    for item in evidence:
-        if not db.one("SELECT 1 FROM evidence WHERE sha256=%s LIMIT 1", (item["sha256"],)):
-            Path(item["path"]).unlink(missing_ok=True)
-    auth.log_audit(user["id"], "delete", "project", str(project_id))
+    assessment_ids = [
+        row["id"]
+        for row in db.query("SELECT id FROM assessments WHERE project_id=%s", (project_id,))
+    ]
+    delete_with_artifacts(
+        "DELETE FROM projects WHERE id=%s",
+        (project_id,),
+        evidence,
+        user["id"],
+        "project",
+        str(project_id),
+        assessment_ids=assessment_ids,
+        selector=(
+            "SELECT e.id,e.sha256,e.path FROM evidence e JOIN assessments a ON a.id=e.assessment_id WHERE a.project_id=%s",
+            (project_id,),
+        ),
+    )
     return RedirectResponse("/projects", status_code=303)

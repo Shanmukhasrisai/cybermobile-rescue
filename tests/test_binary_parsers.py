@@ -20,8 +20,8 @@ def test_analyze_ipa_extracts_security_metadata(tmp_path: Path) -> None:
         "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
         "CFBundleURLTypes": [{"CFBundleURLSchemes": ["secure", "secure-auth"]}],
     }
-    macho = struct.pack("<IiiIIIII", 0xFEEDFACF, 0x0100000C, 0, 2, 1, 8, 0x200000, 0)
-    macho += struct.pack("<II", 0x1D, 8)
+    macho = struct.pack("<IiiIIIII", 0xFEEDFACF, 0x0100000C, 0, 2, 1, 16, 0x200000, 0)
+    macho += struct.pack("<IIII", 0x1D, 16, 48, 0)
     ipa = tmp_path / "secure.ipa"
     with zipfile.ZipFile(ipa, "w") as archive:
         archive.writestr("Payload/Secure.app/Info.plist", plistlib.dumps(info))
@@ -100,7 +100,10 @@ def test_analyze_apk_maps_manifest_to_masvs(monkeypatch, tmp_path: Path) -> None
     monkeypatch.setitem(sys.modules, "androguard.core", core)
     monkeypatch.setitem(sys.modules, "androguard.core.apk", apk_module)
 
-    result = analyze_apk(tmp_path / "example.apk")
+    package = tmp_path / "example.apk"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr("AndroidManifest.xml", "fixture")
+    result = analyze_apk(package)
 
     assert result["package_name"] == "com.example.apk"
     assert result["debuggable"] is True

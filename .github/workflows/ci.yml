@@ -7,6 +7,17 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cmpt_test
+          POSTGRES_PASSWORD: test_only_password
+          POSTGRES_DB: cmpt_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cmpt_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,4 +29,14 @@ jobs:
       - run: ruff format --check .
       - run: mypy app
       - run: python -m compileall -q app
-      - run: pytest -q
+      - name: Verify full flows against isolated PostgreSQL
+        env:
+          DATABASE_URL: postgresql://cmpt_test:test_only_password@localhost:5432/cmpt_test
+          SESSION_SECRET: ci-only-session-secret-not-for-production-use
+          EVIDENCE_DIR: /tmp/cmpt-ci-evidence
+          CMPT_TEST_DATABASE: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m app.cli init
+          python -m app.cli init
+          pytest -q

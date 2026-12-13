@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import auth, db
@@ -68,38 +68,44 @@ def create(
     load_assessment(assessment_id, user)
     if platform not in ("Android", "iOS"):
         raise HTTPException(400, "Invalid platform")
-    row = db.one(
-        "INSERT INTO dynamic_runs(assessment_id,title,device_name,platform,package_name) "
-        "VALUES (%s,%s,%s,%s,%s) RETURNING id",
-        (
-            assessment_id,
-            title.strip(),
-            device_name.strip() or None,
-            platform,
-            package_name.strip() or None,
-        ),
-    )
-    assert row is not None
-    for index, (name, technique) in enumerate(DEFAULT_CHECKS):
-        db.execute(
-            "INSERT INTO dynamic_checks(run_id,name,technique,sort_order) VALUES (%s,%s,%s,%s)",
-            (row["id"], name, technique, index),
+    if not title.strip():
+        raise HTTPException(400, "Run title is required")
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute(
+            "INSERT INTO dynamic_runs(assessment_id,title,device_name,platform,package_name) "
+            "VALUES (%s,%s,%s,%s,%s) RETURNING id",
+            (
+                assessment_id,
+                title.strip(),
+                device_name.strip() or None,
+                platform,
+                package_name.strip() or None,
+            ),
         )
-    auth.log_audit(user["id"], "create", "dynamic_run", str(row["id"]))
+        row = cur.fetchone()
+        assert row is not None
+        for index, (name, technique) in enumerate(DEFAULT_CHECKS):
+            cur.execute(
+                "INSERT INTO dynamic_checks(run_id,name,technique,sort_order) VALUES (%s,%s,%s,%s)",
+                (row["id"], name, technique, index),
+            )
+        auth.log_audit(user["id"], "create", "dynamic_run", str(row["id"]), cursor=cur)
     return RedirectResponse(f"/dynamic/{row['id']}", status_code=303)
 
 
 @router.get("/dynamic/{run_id}", response_class=HTMLResponse)
-def detail(request: Request, run_id: UUID) -> HTMLResponse:
+def detail(request: Request, run_id: UUID, page: int = Query(1, ge=1)) -> HTMLResponse:
     user = auth.require_user(request)
     run = _load_run(run_id, user)
     assessment, project = load_assessment(run["assessment_id"], user)
     checks = db.query("SELECT * FROM dynamic_checks WHERE run_id=%s ORDER BY sort_order", (run_id,))
     logs = db.query(
         "SELECT l.*, f.title AS finding_title FROM dynamic_logs l "
-        "LEFT JOIN findings f ON f.id=l.finding_id WHERE l.run_id=%s ORDER BY l.created_at DESC LIMIT 200",
-        (run_id,),
+        "LEFT JOIN findings f ON f.id=l.finding_id WHERE l.run_id=%s ORDER BY l.created_at DESC,l.id DESC LIMIT 200 OFFSET %s",
+        (run_id, (page - 1) * 200),
     )
+    total_row = db.one("SELECT count(*) AS count FROM dynamic_logs WHERE run_id=%s", (run_id,))
+    total_logs = total_row["count"] if total_row else 0
     findings = db.query(
         "SELECT id,title,severity FROM findings WHERE assessment_id=%s ORDER BY created_at DESC",
         (run["assessment_id"],),
@@ -113,6 +119,9 @@ def detail(request: Request, run_id: UUID) -> HTMLResponse:
             project=project,
             checks=checks,
             logs=logs,
+            total_logs=total_logs,
+            page=page,
+            has_next=page * 200 < total_logs,
             findings=findings,
             run_statuses=RUN_STATUSES,
             check_statuses=CHECK_STATUSES,
@@ -127,8 +136,18 @@ def set_status(request: Request, run_id: UUID, status: str = Form(...)) -> Redir
     _load_run(run_id, user)
     if status not in RUN_STATUSES:
         raise HTTPException(400, "Invalid run status")
-    db.execute("UPDATE dynamic_runs SET status=%s,updated_at=now() WHERE id=%s", (status, run_id))
-    auth.log_audit(user["id"], "status", "dynamic_run", str(run_id), {"status": status})
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute(
+            "UPDATE dynamic_runs SET status=%s,updated_at=now() WHERE id=%s", (status, run_id)
+        )
+        auth.log_audit(
+            user["id"],
+            "status",
+            "dynamic_run",
+            str(run_id),
+            {"status": status, "operator_assertion": True},
+            cursor=cur,
+        )
     return RedirectResponse(f"/dynamic/{run_id}", status_code=303)
 
 
@@ -147,11 +166,15 @@ def update_check(
     _load_run(check["run_id"], user)
     if status not in CHECK_STATUSES:
         raise HTTPException(400, "Invalid check status")
-    db.execute(
-        "UPDATE dynamic_checks SET status=%s,notes=%s WHERE id=%s",
-        (status, notes.strip() or None, check_id),
-    )
-    auth.log_audit(user["id"], "update", "dynamic_check", str(check_id), {"status": status})
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute(
+            "UPDATE dynamic_checks SET status=%s,notes=%s WHERE id=%s",
+            (status, notes.strip() or None, check_id),
+        )
+        cur.execute("UPDATE dynamic_runs SET updated_at=now() WHERE id=%s", (check["run_id"],))
+        auth.log_audit(
+            user["id"], "update", "dynamic_check", str(check_id), {"status": status}, cursor=cur
+        )
     return RedirectResponse(f"/dynamic/{check['run_id']}", status_code=303)
 
 
@@ -176,21 +199,26 @@ def add_log(
     linked_finding = validate_finding(run["assessment_id"], finding_id)
     if status_code is not None and not 100 <= status_code <= 599:
         raise HTTPException(400, "Invalid HTTP status")
-    row = db.one(
-        "INSERT INTO dynamic_logs(run_id,finding_id,kind,method,url,status_code,message) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
-        (
-            run_id,
-            linked_finding,
-            kind,
-            method.strip().upper() or None,
-            url.strip() or None,
-            status_code,
-            message.strip(),
-        ),
-    )
-    assert row is not None
-    auth.log_audit(user["id"], "create", "dynamic_log", str(row["id"]), {"kind": kind})
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute(
+            "INSERT INTO dynamic_logs(run_id,finding_id,kind,method,url,status_code,message) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+            (
+                run_id,
+                linked_finding,
+                kind,
+                method.strip().upper() or None,
+                url.strip() or None,
+                status_code,
+                message.strip(),
+            ),
+        )
+        row = cur.fetchone()
+        assert row is not None
+        cur.execute("UPDATE dynamic_runs SET updated_at=now() WHERE id=%s", (run_id,))
+        auth.log_audit(
+            user["id"], "create", "dynamic_log", str(row["id"]), {"kind": kind}, cursor=cur
+        )
     return RedirectResponse(f"/dynamic/{run_id}", status_code=303)
 
 
@@ -199,6 +227,7 @@ def delete(request: Request, run_id: UUID) -> RedirectResponse:
     user = auth.require_user(request)
     require_write(user)
     run = _load_run(run_id, user)
-    db.execute("DELETE FROM dynamic_runs WHERE id=%s", (run_id,))
-    auth.log_audit(user["id"], "delete", "dynamic_run", str(run_id))
+    with db.tx() as c, c.cursor() as cur:
+        cur.execute("DELETE FROM dynamic_runs WHERE id=%s", (run_id,))
+        auth.log_audit(user["id"], "delete", "dynamic_run", str(run_id), cursor=cur)
     return RedirectResponse(f"/assessments/{run['assessment_id']}", status_code=303)

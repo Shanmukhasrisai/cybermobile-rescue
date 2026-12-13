@@ -64,7 +64,7 @@ def dashboard(request: Request) -> HTMLResponse:
     tests_count = db.one(
         "SELECT count(*) AS count FROM test_cases t JOIN assessments a ON a.id=t.assessment_id "
         f"JOIN projects p ON p.id=a.project_id {scope} {condition} "
-        "t.status IN ('passed','failed','blocked')",
+        "t.status IN ('passed','failed')",
         params,
     )
     counts = {

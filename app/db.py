@@ -69,3 +69,35 @@ def init_schema() -> None:
     schema = Path(__file__).parent.parent / "schema.sql"
     with tx() as c, c.cursor() as cur:
         cur.execute(schema.read_text())
+
+
+@contextmanager
+def digest_locks(digests: list[str]) -> Iterator[psycopg.Connection[Any]]:
+    """Hold sorted session locks through database commit and filesystem compensation."""
+    import hashlib
+
+    keys = sorted(
+        {
+            int.from_bytes(hashlib.sha256(value.encode()).digest()[:8], "big", signed=True)
+            for value in digests
+        }
+    )
+    # Serialize short publication/deletion commits, including changing parent inventories.
+    # Parsing and download streaming remain outside this critical section.
+    lifecycle = int.from_bytes(
+        hashlib.sha256(b"cmpt:artifact-lifecycle").digest()[:8], "big", signed=True
+    )
+    keys = [lifecycle] + [key for key in keys if key != lifecycle]
+    with conn() as c:
+        acquired = []
+        try:
+            for key in keys:
+                c.execute("SELECT pg_advisory_lock(%s)", (key,))
+                acquired.append(key)
+            c.commit()
+            yield c
+        finally:
+            c.rollback()
+            for key in reversed(acquired):
+                c.execute("SELECT pg_advisory_unlock(%s)", (key,))
+            c.commit()

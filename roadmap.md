@@ -1,5 +1,14 @@
 # Repository tasks
 
+## Deployment flow corrections
+
+- [x] Make artifact saves, reuse, deletion, and custody audits transactional and coordinated.
+- [x] Bound and isolate parsers; validate package structures and qualify unknown results.
+- [x] Recover gracefully from unavailable evidence and verify downloads.
+- [x] Make dynamic tracking atomic with accurate timestamps, totals, and operator labels.
+- [x] Export standalone complete reports with correct mapped-test coverage and zero CVSS.
+- [x] Add regression tests, exercise the workflows, run all checks, and commit.
+
 ## Rebrand and CI repair
 
 - [x] Replace legacy product and repository names while retaining `cmpt` CLI/database compatibility.
