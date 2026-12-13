@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/dashboard.png" alt="CyberMobilePenTest" width="100%" />
+<img src="docs/images/dashboard.png" alt="CyberMobile Rescue" width="100%" />
 
-# 🛡️ CyberMobilePenTest
+# 🛡️ CyberMobile Rescue
 
 **A Linux-native, self-hosted portal for authorized mobile application penetration tests.**
 
@@ -62,7 +62,7 @@ Python · FastAPI · PostgreSQL · Bash · Docker — no Node toolchain, no clou
 
 ## Overview
 
-**CyberMobilePenTest** is a self-hosted web portal for organizing authorized
+**CyberMobile Rescue** is a self-hosted web portal for organizing authorized
 mobile application penetration tests. It gives a small team a shared place to
 track engagements, capture findings, and store evidence — without leaking client
 data to a SaaS provider.
@@ -802,7 +802,7 @@ generated for this repository.
 
 > ⚠️ **Authorized security testing only.**
 >
-> CyberMobilePenTest is intended for use by professionals conducting
+> CyberMobile Rescue is intended for use by professionals conducting
 > penetration tests **with explicit written authorization** from the system
 > owner. Using this software to access, probe, or attack systems,
 > applications, or accounts without permission is illegal in most

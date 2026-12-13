@@ -40,7 +40,7 @@ def _report(request: Request, assessment_id: UUID, audit_export: bool = False) -
     summary = assessment["executive_summary"]
     if not summary:
         summary = (
-            f"CMPT assessed {project['name']} across {len(test_cases)} mapped test cases. "
+            f"CyberMobile Rescue assessed {project['name']} across {len(test_cases)} mapped test cases. "
             f"The assessment recorded {len(findings)} findings: {counts['crit']} critical and "
             f"{counts['high']} high severity. Remediation should prioritize exploitable critical and high findings."
         )

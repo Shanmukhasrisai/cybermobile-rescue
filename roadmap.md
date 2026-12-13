@@ -1,4 +1,13 @@
-# Enterprise implementation tasks
+# Repository tasks
+
+## Rebrand and CI repair
+
+- [x] Replace legacy product and repository names while retaining `cmpt` CLI/database compatibility.
+- [x] Fix the three `UP038` violations from GitHub Actions run 49081212785.
+- [x] Run Ruff 0.8.4 and current Ruff, formatting, mypy, pytest, and compile checks.
+- [x] Verify the rebranded UI and commit the completed changes.
+
+## Enterprise implementation tasks
 
 - [x] Add enterprise PostgreSQL schema for test cases, evidence metadata/activity, dynamic runs/logs, binary analyses, and threat intelligence.
 - [x] Build shared authorization, validation, and append-only audit helpers for all new modules.

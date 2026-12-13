@@ -1,10 +1,10 @@
-# v1.0.0 — First Stable Release
+# CyberMobile Rescue v1.0.0 — First Stable Release
 
 **Release date:** 2026-07-12
 **Tag:** `v1.0.0`
 **Full changelog:** [CHANGELOG.md](../CHANGELOG.md)
 
-A production-quality, self-hostable mobile/web application security testing portal built on a Linux-native Python stack: FastAPI + Jinja2 + HTMX, PostgreSQL via raw `psycopg`, argon2id auth, and a `cmpt` Bash CLI for operators.
+CyberMobile Rescue is a production-quality, self-hostable mobile/web application security testing portal built on a Linux-native Python stack: FastAPI + Jinja2 + HTMX, PostgreSQL via raw `psycopg`, argon2id auth, and a `cmpt` Bash CLI for operators.
 
 ## Highlights
 

@@ -106,7 +106,7 @@ def create_manual(
     reference = url.strip()
     if reference and (urlparse(reference).scheme != "https" or not urlparse(reference).netloc):
         raise HTTPException(400, "Advisory references must use HTTPS")
-    external_id = f"CMPT-{uuid4().hex[:12].upper()}"
+    external_id = f"CMR-{uuid4().hex[:12].upper()}"
     row = db.one(
         "INSERT INTO threat_advisories(external_id,source,title,description,severity,platform,url,created_by) "
         "VALUES (%s,'manual',%s,%s,%s,%s,%s,%s) RETURNING id",

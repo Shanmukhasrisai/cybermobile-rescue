@@ -56,7 +56,7 @@ def cmd_project_ls(_: argparse.Namespace) -> int:
 
 
 def build() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="cmpt")
+    ap = argparse.ArgumentParser(prog="cmpt", description="CyberMobile Rescue operations CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("init", help="Create/upgrade schema").set_defaults(fn=cmd_init)

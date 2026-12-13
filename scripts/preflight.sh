@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CyberMobilePenTest — .env preflight validator
+# CyberMobile Rescue — .env preflight validator
 #
 # Validates every required environment variable (and common optional ones)
 # before install.sh finishes provisioning or run.sh starts the app.

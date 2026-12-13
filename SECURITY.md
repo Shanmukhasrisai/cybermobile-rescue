@@ -48,6 +48,6 @@ Out of scope:
 
 ## Authorized testing only
 
-CyberMobilePenTest is a tool for **authorized** security assessments. Using it
+CyberMobile Rescue is a tool for **authorized** security assessments. Using it
 against systems, applications, or accounts without written permission is
 illegal in most jurisdictions and violates this project's intended use.

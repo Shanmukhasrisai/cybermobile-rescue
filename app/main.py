@@ -31,7 +31,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     db.close_pool()
 
 
-app = FastAPI(title="CyberMobilePenTest", docs_url=None, redoc_url=None, lifespan=lifespan)
+app = FastAPI(title="CyberMobile Rescue", docs_url=None, redoc_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 

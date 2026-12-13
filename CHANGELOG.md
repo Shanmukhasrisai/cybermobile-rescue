@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Rebranded the product and repository as CyberMobile Rescue / `cybermobile-rescue` while retaining `cmpt` CLI and database compatibility
+
+### Fixed
+- Resolved the GitHub Actions `ruff check .` failure by replacing tuple-based `isinstance` checks flagged by `UP038`
+
 ## [1.0.0] - 2026-07-12
 
 First stable public release.

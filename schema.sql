@@ -1,4 +1,4 @@
--- CyberMobilePenTest — PostgreSQL schema
+-- CyberMobile Rescue — PostgreSQL schema
 -- PostgreSQL 14+ provides gen_random_uuid() without pgcrypto.
 
 DO $$ BEGIN

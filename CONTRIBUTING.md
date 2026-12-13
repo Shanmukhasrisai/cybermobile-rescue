@@ -1,7 +1,7 @@
-# Contributing to CyberMobilePenTest
+# Contributing to CyberMobile Rescue
 
-Thanks for your interest in improving CyberMobilePenTest! This project is a
-Linux-native mobile pentest portal built with Python, FastAPI, and PostgreSQL.
+Thanks for your interest in improving CyberMobile Rescue! This project is a
+Linux-native mobile security assessment portal built with Python, FastAPI, and PostgreSQL.
 
 ## Ways to contribute
 

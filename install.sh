@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CyberMobilePenTest — Linux installer
+# CyberMobile Rescue — Linux installer
 set -euo pipefail
 cd "$(dirname "$0")"
 

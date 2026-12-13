@@ -98,7 +98,7 @@ def parse_cisa(payload: dict[str, Any], limit: int = 20) -> list[dict[str, Any]]
 
 
 def _download(url: str) -> dict[str, Any]:
-    request = Request(url, headers={"User-Agent": "CMPT-ThreatIntel/1.0"})
+    request = Request(url, headers={"User-Agent": "CyberMobile-Rescue-ThreatIntel/1.0"})
     with urlopen(request, timeout=15) as response:  # noqa: S310 - fixed public HTTPS feeds
         return json.load(response)
 

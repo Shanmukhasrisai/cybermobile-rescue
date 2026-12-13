@@ -1,5 +1,5 @@
 [Unit]
-Description=CyberMobilePenTest portal
+Description=CyberMobile Rescue portal
 After=network.target postgresql.service
 
 [Service]
