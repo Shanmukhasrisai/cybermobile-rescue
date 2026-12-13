@@ -1,16 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Sign in — CMPT{% endblock %}
-{% block body %}
-<div class="max-w-sm mx-auto mt-24">
-  <h1 class="text-2xl font-semibold mb-2">Sign in</h1>
-  <p class="text-slate-400 text-sm mb-6">CyberMobilePenTest portal</p>
-  {% if error %}<div class="mb-4 text-sm text-rose-400">{{ error }}</div>{% endif %}
-  <form method="post" action="/login" class="space-y-3">
-    <input name="email" type="email" required placeholder="Email"
-      class="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2"/>
-    <input name="password" type="password" required placeholder="Password"
-      class="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2"/>
-    <button class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-2">Sign in</button>
-  </form>
+{% block title %}Secure Sign In{% endblock %}
+{% block content %}
+<div class="login-page">
+  <section class="card login-card">
+    <div class="brand"><span class="brand-mark">C</span><span class="brand-copy"><span class="brand-name">CMPT</span><span class="brand-sub">Mobile SecOps</span></span></div>
+    <h1 class="page-title">Authorized access</h1>
+    <p class="page-subtitle" style="margin-bottom:22px">Sign in to your mobile security operations workspace.</p>
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="stack">
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+      <button class="button button-primary" type="submit">Sign in securely</button>
+    </form>
+    <p class="login-note">Sessions expire after 12 hours. Use this system only for security testing you are authorized to perform.</p>
+  </section>
 </div>
 {% endblock %}

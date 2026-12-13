@@ -26,14 +26,15 @@ def test_viewer_cannot_change_assessment_status(monkeypatch):
 def test_non_admin_dashboard_scopes_counts_and_activity(monkeypatch):
     user_id = str(uuid4())
     user = {"id": user_id, "email": "tester@example.com", "role": "tester"}
-    calls = {}
+    calls = {"counts": []}
 
     def fake_one(sql, params=None):
-        calls["counts"] = (sql, params)
-        return {"projects": 1, "assessments": 2, "findings": 3, "evidence": 4}
+        calls["counts"].append((sql, params))
+        return {"count": 1}
 
     def fake_query(sql, params=None):
-        calls["recent"] = (sql, params)
+        if "FROM audit_log" in sql:
+            calls["recent"] = (sql, params)
         return []
 
     monkeypatch.setattr(main.auth, "current_user", lambda _request: user)
@@ -48,8 +49,9 @@ def test_non_admin_dashboard_scopes_counts_and_activity(monkeypatch):
     response = main.dashboard(MagicMock())
 
     assert response.status_code == 200
-    assert calls["counts"][1] == (user_id, user_id, user_id, user_id)
-    assert "owner_id" in calls["counts"][0]
+    assert len(calls["counts"]) == 4
+    assert all(params == (user_id,) for _sql, params in calls["counts"])
+    assert all("owner_id" in sql for sql, _params in calls["counts"])
     assert calls["recent"][1] == (user_id,)
     assert "actor_id" in calls["recent"][0]
 

@@ -1,27 +1,57 @@
 {% extends "base.html" %}
-{% block body %}
-<h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-  {% for key,label in [('projects','Projects'),('assessments','Assessments'),('findings','Findings'),('evidence','Evidence')] %}
-  <div class="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
-    <div class="text-xs uppercase tracking-wide text-slate-400">{{ label }}</div>
-    <div class="text-3xl font-bold mt-1">{{ counts[key] or 0 }}</div>
-  </div>
-  {% endfor %}
+{% block title %}Security Operations Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Security operations</div><h1 class="page-title">Dashboard</h1><p class="page-subtitle">Live assessment posture, test execution, and prioritized remediation.</p></div>
+  <div class="actions"><a class="button" href="/threat-intel">Threat intelligence</a>{% if user.role != 'viewer' %}<a class="button button-primary" href="/projects">New project</a>{% endif %}</div>
 </div>
-<div class="rounded-lg border border-slate-800 bg-slate-900/60">
-  <div class="px-4 py-3 border-b border-slate-800 text-sm font-medium">Recent activity</div>
-  <ul class="divide-y divide-slate-800 text-sm">
-    {% for r in recent %}
-    <li class="px-4 py-2 flex gap-3">
-      <span class="text-slate-500 w-40">{{ r.at.strftime('%Y-%m-%d %H:%M') }}</span>
-      <span class="font-mono text-cyan-400 w-20">{{ r.action }}</span>
-      <span>{{ r.entity }}</span>
-      <span class="text-slate-500 truncate">{{ r.entity_id or '' }}</span>
-    </li>
-    {% else %}
-    <li class="px-4 py-6 text-slate-500 text-center">No activity yet.</li>
-    {% endfor %}
-  </ul>
+<section class="kpi-grid" aria-label="Key performance indicators">
+  <div class="card kpi"><div class="kpi-label">Active Projects</div><div class="kpi-value">{{ counts.projects or 0 }}</div><div class="kpi-meta">Within your authorized scope</div></div>
+  <div class="card kpi"><div class="kpi-label">Open Findings</div><div class="kpi-value">{{ counts.open_findings or 0 }}</div><div class="kpi-meta">Awaiting remediation or acceptance</div></div>
+  <div class="card kpi alert"><div class="kpi-label">Critical / High</div><div class="kpi-value">{{ counts.critical_high or 0 }}</div><div class="kpi-meta">Open priority exposures</div></div>
+  <div class="card kpi"><div class="kpi-label">Tests Run</div><div class="kpi-value">{{ counts.tests_run or 0 }}</div><div class="kpi-meta">Executed MASVS test cases</div></div>
+</section>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><div><h2 class="card-title">Findings by Severity</h2><p class="card-subtitle">All recorded assessment findings</p></div></div>
+    {% if total_findings %}
+      {% set crit = severity_counts.crit / total_findings * 100 %}
+      {% set high = severity_counts.high / total_findings * 100 %}
+      {% set med = severity_counts.med / total_findings * 100 %}
+      {% set low = severity_counts.low / total_findings * 100 %}
+      <div class="donut-layout">
+        <div class="donut" style="background:conic-gradient(var(--crit) 0 {{ crit }}%,var(--high) {{ crit }}% {{ crit+high }}%,var(--med) {{ crit+high }}% {{ crit+high+med }}%,var(--low) {{ crit+high+med }}% {{ crit+high+med+low }}%,var(--info) {{ crit+high+med+low }}% 100%)">
+          <div class="donut-center"><span class="donut-total">{{ total_findings }}</span><span class="text-muted">Findings</span></div>
+        </div>
+        <div class="legend">
+          {% for key,label,color in [('crit','Critical','var(--crit)'),('high','High','var(--high)'),('med','Medium','var(--med)'),('low','Low','var(--low)'),('info','Info','var(--info)')] %}
+          <div class="legend-row"><span class="legend-swatch" style="background:{{ color }}"></span><span>{{ label }}</span><strong>{{ severity_counts[key] }}</strong></div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}<div class="empty">No findings recorded yet.</div>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2 class="card-title">Severity Distribution</h2><p class="card-subtitle">Relative finding volume</p></div></div>
+    {% set maximum = [severity_counts.crit,severity_counts.high,severity_counts.med,severity_counts.low,severity_counts.info]|max %}
+    <div class="bar-chart">
+      {% for key,label,color in [('crit','Critical','var(--crit)'),('high','High','var(--high)'),('med','Medium','var(--med)'),('low','Low','var(--low)'),('info','Info','var(--info)')] %}
+      <div class="bar-column"><span class="bar-value">{{ severity_counts[key] }}</span><div class="bar" style="height:{{ (severity_counts[key] / maximum * 155)|int if maximum else 3 }}px;background:{{ color }}"></div><span class="bar-label">{{ label }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+<div class="grid-main-side">
+  <section class="card">
+    <div class="card-head"><div><h2 class="card-title">Top Findings</h2><p class="card-subtitle">Severity-prioritized remediation queue</p></div><a class="button button-small" href="/findings">View all</a></div>
+    {% if top_findings %}<div class="table-wrap"><table><thead><tr><th>Finding</th><th>Severity</th><th>CVSS</th><th>Status</th></tr></thead><tbody>
+      {% for finding in top_findings %}<tr><td><a class="cell-title" href="/assessments/{{ finding.assessment_id }}">{{ finding.title }}</a><div class="cell-muted">{{ finding.project_name }}</div></td><td><span class="badge badge-{{ finding.severity }}">{{ finding.severity }}</span></td><td class="mono">{{ finding.cvss or '—' }}</td><td><span class="badge badge-{{ finding.status }}">{{ finding.status }}</span></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">Findings will appear here when assessments begin.</div>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2 class="card-title">Recent Activity</h2><p class="card-subtitle">Append-only operations audit</p></div></div>
+    {% if recent %}<ul class="activity-list">{% for item in recent %}<li class="activity-item"><span class="activity-marker"></span><div><div class="activity-action">{{ item.action }} {{ item.entity.replace('_',' ') }}</div><div class="activity-entity mono">{{ item.entity_id or 'system' }}</div></div><time class="time">{{ item.at.strftime('%d %b %H:%M') }}</time></li>{% endfor %}</ul>{% else %}<div class="empty">No activity yet.</div>{% endif %}
+  </section>
 </div>
 {% endblock %}

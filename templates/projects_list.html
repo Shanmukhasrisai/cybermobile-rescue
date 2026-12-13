@@ -1,29 +1,25 @@
 {% extends "base.html" %}
-{% block body %}
-<div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-semibold">Projects</h1>
-</div>
-
+{% block title %}Projects{% endblock %}
+{% block breadcrumb %}Projects{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Assessment portfolio</div><h1 class="page-title">Projects</h1><p class="page-subtitle">Mobile applications, SDK inventory, and authorized assessment scopes.</p></div></div>
 {% if user.role != 'viewer' %}
-<form method="post" action="/projects" class="rounded-lg border border-slate-800 bg-slate-900/60 p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
-  <input name="name" required placeholder="Project name" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-  <input name="client" placeholder="Client" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-  <input name="description" placeholder="Description" class="bg-slate-950 border border-slate-800 rounded px-3 py-2 md:col-span-1"/>
-  <button class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-2">Create</button>
-</form>
+<details class="disclosure"><summary>Create project</summary><div class="disclosure-body"><form method="post" action="/projects">
+  <div class="form-grid-3">
+    <div class="field"><label>Project name</label><input name="name" required maxlength="200"></div>
+    <div class="field"><label>Client</label><input name="client" maxlength="200"></div>
+    <div class="field"><label>Platform</label><select name="platform"><option>Android</option><option>iOS</option><option>Both</option></select></div>
+    <div class="field"><label>Package / bundle ID</label><input name="package_name" class="mono" maxlength="255"></div>
+    <div class="field"><label>Version</label><input name="version" maxlength="100"></div>
+    <div class="field"><label>SDKs (comma separated)</label><input name="sdks" placeholder="OkHttp, Firebase, WebKit"></div>
+    <div class="field field-full"><label>Description</label><textarea name="description"></textarea></div>
+    <div class="field field-full"><label>Authorized scope</label><textarea name="scope" placeholder="Applications, environments, accounts, and testing boundaries approved for assessment"></textarea></div>
+  </div><div class="form-actions"><button class="button button-primary" type="submit">Create project</button></div>
+</form></div></details>
 {% endif %}
-
-<div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
-  {% for p in projects %}
-  <a href="/projects/{{ p.id }}" class="flex items-center gap-4 px-4 py-3 hover:bg-slate-900">
-    <div class="flex-1">
-      <div class="font-medium">{{ p.name }}</div>
-      <div class="text-xs text-slate-400">{{ p.client or '—' }}</div>
-    </div>
-    <div class="text-xs text-slate-500">{{ p.created_at.strftime('%Y-%m-%d') }}</div>
-  </a>
-  {% else %}
-  <div class="p-8 text-center text-slate-500">No projects yet.</div>
-  {% endfor %}
-</div>
+<section class="card"><div class="card-head"><h2 class="card-title">Authorized project inventory</h2><span class="badge">{{ projects|length }} projects</span></div>
+{% if projects %}<div class="table-wrap"><table><thead><tr><th>Project</th><th>Application</th><th>Platform</th><th>Assessments</th><th>SDK inventory</th><th>Updated</th></tr></thead><tbody>
+{% for project in projects %}<tr><td><a class="cell-title" href="/projects/{{ project.id }}">{{ project.name }}</a><div class="cell-muted">{{ project.client or 'Internal assessment' }}</div></td><td class="mono">{{ project.package_name or '—' }}<div class="cell-muted">{{ project.version or '' }}</div></td><td>{{ project.platform }}</td><td>{{ project.assessment_count }}</td><td><div class="tag-list">{% for sdk in project.sdks %}<span class="tag">{{ sdk }}</span>{% else %}<span class="text-muted">None registered</span>{% endfor %}</div></td><td class="time">{{ project.updated_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No projects are available. Create a project to start an authorized assessment.</div>{% endif %}
+</section>
 {% endblock %}

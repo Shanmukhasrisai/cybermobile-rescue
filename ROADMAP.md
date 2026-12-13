@@ -6,18 +6,15 @@ not implemented yet.
 
 ## Near term
 
-- **APK static analysis (Planned)** — parse manifest, permissions, exported
-  components, and embedded secrets.
-- **IPA static analysis (Planned)** — Info.plist, entitlements, ATS config.
-- **Report export (Planned)** — one-click PDF export via a headless renderer.
+- **Binary hardening depth (Planned)** — embedded secrets scanning and richer Mach-O symbol analysis.
+- **Automated PDF rendering (Planned)** — optional headless renderer; printable HTML/PDF is already supported by the browser.
 - **Findings templates (Planned)** — reusable finding descriptions per CWE.
 
 ## Mid term
 
-- **Dynamic testing helpers (Planned)** — Frida / objection script library.
-- **Threat intel feed ingestion (Planned)** — CVE/MITRE lookups per finding.
-- **Reviewer workflow (Planned)** — draft → review → approved states with
-  comments and mentions.
+- **Dynamic instrumentation library (Planned)** — reusable Frida / objection scripts; persistent run checklists and logs are already implemented.
+- **Additional intel sources (Planned)** — vendor advisories beyond the implemented NVD/CISA feeds and offline records.
+- **Reviewer workflow (Planned)** — draft → review → approved states with comments and mentions.
 - **SSO (Planned)** — SAML and OIDC.
 
 ## Long term

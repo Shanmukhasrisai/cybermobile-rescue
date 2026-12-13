@@ -29,13 +29,17 @@ async def test_oversized_upload_removes_temporary_file(monkeypatch, tmp_path):
         SimpleNamespace(evidence_dir=tmp_path, max_upload_bytes=4),
     )
     monkeypatch.setattr(
-        evidence,
-        "_authorize",
-        lambda _request, _assessment_id: {"id": str(uuid4()), "role": "tester"},
+        evidence.auth,
+        "require_user",
+        lambda _request: {"id": str(uuid4()), "role": "tester"},
     )
+    monkeypatch.setattr(evidence, "load_assessment", lambda *_args: (MagicMock(), MagicMock()))
+    monkeypatch.setattr(evidence, "validate_finding", lambda *_args: None)
 
     with pytest.raises(HTTPException) as exc_info:
-        await evidence.upload(MagicMock(), uuid4(), FakeUpload(b"too large"), finding_id="")
+        await evidence.upload(
+            MagicMock(), uuid4(), FakeUpload(b"too large"), finding_id="", tags="", notes=""
+        )
 
     assert exc_info.value.status_code == 413
     assert list(tmp_path.iterdir()) == []

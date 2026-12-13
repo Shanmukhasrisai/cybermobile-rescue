@@ -77,17 +77,21 @@ Bash + PostgreSQL: no Node build step, no bundler, no proprietary services.
 
 - 🔑 **Session auth** with argon2id password hashing and signed cookies
 - 👥 **RBAC** — `admin`, `tester`, `viewer` enforced server-side
-- 📁 **Projects → Assessments → Findings** with severity, CVSS, CWE, OWASP MASVS
-- 📎 **Evidence vault** — SHA-256 dedup, MIME allowlist, 500 MB cap
-- 📊 **Printable HTML report** (Print → Save as PDF)
-- 📜 **Audit log** of every mutation
+- 📁 **Projects → Assessments → Findings** with full CRUD, CVSS, CWE, OWASP MASVS/MASTG, and status workflows
+- ✅ **Test cases** with repeatable procedures, execution results, and MASVS coverage
+- 📎 **Evidence vault** — SHA-256 dedup, MIME allowlist, 500 MB cap, tags, custody metadata, previews, and activity
+- 📦 **APK analysis** — manifest, package/SDK data, debug/backup flags, exported components, permissions, and MASVS checks
+- 🍎 **IPA analysis** — Info.plist, bundle identity, ATS, URL schemes, mobileprovision entitlements, and Mach-O checks
+- 📡 **Dynamic testing** — persistent Frida/SSL-pinning/root-bypass checklists plus hook and HTTP logs linked to findings
+- 🛡️ **Threat intelligence** — on-demand NVD/CISA KEV refresh and private offline advisories linked to SDKs and findings
+- 📊 **Dashboard & printable reports** — scoped KPIs, severity charts, executive summaries, coverage, HTML export, and Print → Save as PDF
+- 📜 **Append-only audit log** enforced by PostgreSQL
 - 🖥️ **`cmpt` CLI** for user & schema management
 - 🐳 **Docker Compose** for a one-shot dev stack
 - ⚙️ **systemd unit**, `install.sh`, `backup.sh` for real deployments
 - ✅ **CI** on every push: `ruff` + `mypy` + `pytest`
 
-> Items on the [Roadmap](ROADMAP.md) marked **Planned** (APK/IPA parsing,
-> dynamic testing helpers, threat intel, SSO) are not implemented yet.
+> Additional planned integrations and reviewer workflows are tracked on the [Roadmap](ROADMAP.md).
 
 ---
 
@@ -116,14 +120,13 @@ on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
 
 ## Screenshots
 
-> Placeholders shipped under `docs/images/`. Replace with real captures from
-> your deployment before publishing.
+> Interface design references are shipped under `docs/images/`.
 
 | Dashboard | Reporting | Evidence Vault |
 |---|---|---|
 | ![Dashboard](docs/images/dashboard.png) | ![Reporting](docs/images/reporting.png) | ![Evidence Vault](docs/images/evidence-vault.png) |
 
-| APK Analysis _(Planned)_ | IPA Analysis _(Planned)_ | Dynamic Testing _(Planned)_ | Threat Intel _(Planned)_ |
+| APK Analysis | IPA Analysis | Dynamic Testing | Threat Intel |
 |---|---|---|---|
 | ![APK](docs/images/apk-analysis.png) | ![IPA](docs/images/ipa-analysis.png) | ![Dynamic](docs/images/dynamic-testing.png) | ![Threat Intel](docs/images/threat-intel.png) |
 
@@ -136,7 +139,8 @@ on disk under `$EVIDENCE_DIR`, keyed by SHA-256, with metadata in Postgres.
 | Web framework    | [FastAPI](https://fastapi.tiangolo.com/) 0.115        |
 | ASGI server      | [uvicorn](https://www.uvicorn.org/) 0.32              |
 | Templating       | Jinja2 + [HTMX](https://htmx.org/) (no JS build)      |
-| Styling          | Tailwind (CDN)                                        |
+| Styling          | Custom dark-theme CSS design tokens                   |
+| Binary analysis  | androguard 4.1 + Python plist/Mach-O parsers          |
 | Database         | PostgreSQL 14+ via `psycopg[binary]` 3.2              |
 | Password hashing | `passlib[argon2]` (argon2id)                          |
 | Sessions         | `itsdangerous` signed cookies                         |
@@ -483,14 +487,25 @@ suitable for HTMX swaps, not JSON. A dedicated JSON API is **Planned**.
 | GET / POST | `/login`, `POST /logout`            | Session auth                               |
 | GET / POST | `/projects`                         | List / create projects                     |
 | GET    | `/projects/{id}`                        | Project detail                             |
-| POST   | `/projects/{id}/delete`                 | Delete project                             |
+| POST   | `/projects/{id}/edit`, `/delete`        | Update / delete project                    |
 | POST   | `/projects/{id}/assessments`            | Create assessment                          |
 | GET    | `/assessments/{id}`                     | Assessment detail                          |
-| GET / POST | `/assessments/{id}/findings`        | List / create findings                     |
-| POST   | `/findings/{id}/edit`                   | Update finding                             |
-| POST   | `/assessments/{id}/evidence`            | Upload evidence (multipart)                |
-| GET    | `/evidence/{id}/download`               | Authorized, audit-logged download          |
+| GET    | `/findings`                             | Scoped finding register                    |
+| POST   | `/assessments/{id}/findings`            | Create finding                             |
+| POST   | `/findings/{id}/edit`, `/delete`        | Update / delete finding                    |
+| GET / POST | `/test-cases`, `/test-cases/create` | Test-case catalog / create                 |
+| GET    | `/test-cases/{id}`                      | Test-case detail and execution             |
+| POST   | `/assessments/{id}/evidence`            | Upload evidence with tags/custody notes    |
+| GET    | `/evidence`                             | Evidence inventory and inspector           |
+| GET    | `/evidence/{id}/preview`, `/download`   | Authorized, audit-logged artifact access   |
+| GET / POST | `/analysis/apk`, `/analysis/ipa`    | Binary inventory; `/upload` analyzes files |
+| GET    | `/analysis/item/{id}`                   | Persisted binary analysis                  |
+| GET / POST | `/dynamic`, `/dynamic/create`       | Dynamic runs / create with checklist       |
+| GET    | `/dynamic/{id}`                         | Checklist and hook/HTTP workspace          |
+| GET    | `/threat-intel`                         | Advisories and scoped SDK/finding links    |
+| POST   | `/threat-intel/refresh`                 | On-demand NVD and CISA KEV refresh         |
 | GET    | `/assessments/{id}/report`              | Printable HTML report                      |
+| GET    | `/assessments/{id}/report.html`         | Audit-logged HTML report export            |
 
 ---
 
@@ -717,7 +732,7 @@ are required.
 **Is there a hosted version?** No. This is self-hosted by design — client
 data stays on infrastructure you control.
 
-**Does it parse APK / IPA files?** Not yet — see [Roadmap](ROADMAP.md).
+**Does it parse APK / IPA files?** Yes. APK parsing uses androguard; IPA parsing reads Info.plist, mobileprovision entitlements, ATS declarations, URL schemes, and Mach-O hardening metadata. Results and original hashes are persisted.
 
 **Can I use MySQL / SQLite instead of PostgreSQL?** No. The schema uses
 Postgres-specific types (`uuid`, `jsonb`, enums).
@@ -749,9 +764,7 @@ the disclosure process and scope.
 
 ## Roadmap
 
-Planned work — including APK/IPA parsing, dynamic testing helpers, threat
-intel ingestion, review workflow, and SSO — is tracked in
-[ROADMAP.md](ROADMAP.md).
+Planned work — including deeper binary hardening analysis, reusable instrumentation scripts, review workflow, and SSO — is tracked in [ROADMAP.md](ROADMAP.md).
 
 ---
 

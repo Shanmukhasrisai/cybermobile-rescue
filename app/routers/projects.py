@@ -5,29 +5,24 @@ from uuid import UUID
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 
 from .. import auth, db
+from .common import ctx, load_project, parse_csv, require_write, templates
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(Path(__file__).parent.parent.parent / "templates"))
-
-
-def _ctx(request: Request, **extra: object) -> dict[str, object]:
-    return {"request": request, "user": auth.current_user(request), **extra}
 
 
 @router.get("/projects", response_class=HTMLResponse)
 def list_projects(request: Request) -> HTMLResponse:
     user = auth.require_user(request)
-    if user["role"] == "admin":
-        rows = db.query("SELECT * FROM projects ORDER BY created_at DESC")
-    else:
-        rows = db.query(
-            "SELECT * FROM projects WHERE owner_id = %s ORDER BY created_at DESC",
-            (user["id"],),
-        )
-    return templates.TemplateResponse("projects_list.html", _ctx(request, projects=rows))
+    scope = "" if user["role"] == "admin" else "WHERE p.owner_id = %s"
+    params = () if user["role"] == "admin" else (user["id"],)
+    rows = db.query(
+        "SELECT p.*, (SELECT count(*) FROM assessments a WHERE a.project_id=p.id) AS assessment_count "
+        f"FROM projects p {scope} ORDER BY p.updated_at DESC, p.created_at DESC",
+        params,
+    )
+    return templates.TemplateResponse("projects_list.html", ctx(request, projects=rows))
 
 
 @router.post("/projects")
@@ -36,13 +31,32 @@ def create_project(
     name: str = Form(...),
     client: str = Form(""),
     description: str = Form(""),
+    platform: str = Form("Android"),
+    package_name: str = Form(""),
+    version: str = Form(""),
+    scope: str = Form(""),
+    sdks: str = Form(""),
 ) -> RedirectResponse:
     user = auth.require_user(request)
-    if user["role"] == "viewer":
-        raise HTTPException(403, "Viewers cannot create projects")
+    require_write(user)
+    if platform not in ("Android", "iOS", "Both"):
+        raise HTTPException(400, "Invalid platform")
     row = db.one(
-        "INSERT INTO projects(name, client, description, owner_id) VALUES (%s,%s,%s,%s) RETURNING id",
-        (name.strip(), client.strip() or None, description.strip() or None, user["id"]),
+        """
+        INSERT INTO projects(name,client,description,owner_id,platform,package_name,version,scope,sdks)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id
+        """,
+        (
+            name.strip(),
+            client.strip() or None,
+            description.strip() or None,
+            user["id"],
+            platform,
+            package_name.strip() or None,
+            version.strip() or None,
+            scope.strip() or None,
+            parse_csv(sdks),
+        ),
     )
     assert row is not None
     auth.log_audit(user["id"], "create", "project", str(row["id"]))
@@ -52,24 +66,72 @@ def create_project(
 @router.get("/projects/{project_id}", response_class=HTMLResponse)
 def project_detail(request: Request, project_id: UUID) -> HTMLResponse:
     user = auth.require_user(request)
-    project = db.one("SELECT * FROM projects WHERE id = %s", (project_id,))
-    if not auth.can_access_project(user, project):
-        raise HTTPException(404, "Not found")
+    project = load_project(project_id, user)
     assessments = db.query(
-        "SELECT * FROM assessments WHERE project_id = %s ORDER BY created_at DESC",
+        """
+        SELECT a.*, (SELECT count(*) FROM findings f WHERE f.assessment_id=a.id) AS finding_count,
+          (SELECT count(*) FROM test_cases t WHERE t.assessment_id=a.id) AS test_count
+        FROM assessments a WHERE project_id=%s ORDER BY created_at DESC
+        """,
         (project_id,),
     )
     return templates.TemplateResponse(
-        "project_detail.html", _ctx(request, project=project, assessments=assessments)
+        "project_detail.html", ctx(request, project=project, assessments=assessments)
     )
+
+
+@router.post("/projects/{project_id}/edit")
+def edit_project(
+    request: Request,
+    project_id: UUID,
+    name: str = Form(...),
+    client: str = Form(""),
+    description: str = Form(""),
+    platform: str = Form("Android"),
+    package_name: str = Form(""),
+    version: str = Form(""),
+    scope: str = Form(""),
+    sdks: str = Form(""),
+) -> RedirectResponse:
+    user = auth.require_user(request)
+    load_project(project_id, user)
+    require_write(user)
+    if platform not in ("Android", "iOS", "Both"):
+        raise HTTPException(400, "Invalid platform")
+    db.execute(
+        """
+        UPDATE projects SET name=%s,client=%s,description=%s,platform=%s,package_name=%s,
+          version=%s,scope=%s,sdks=%s,updated_at=now() WHERE id=%s
+        """,
+        (
+            name.strip(),
+            client.strip() or None,
+            description.strip() or None,
+            platform,
+            package_name.strip() or None,
+            version.strip() or None,
+            scope.strip() or None,
+            parse_csv(sdks),
+            project_id,
+        ),
+    )
+    auth.log_audit(user["id"], "update", "project", str(project_id))
+    return RedirectResponse(f"/projects/{project_id}", status_code=303)
 
 
 @router.post("/projects/{project_id}/delete")
 def delete_project(request: Request, project_id: UUID) -> RedirectResponse:
     user = auth.require_user(request)
-    project = db.one("SELECT * FROM projects WHERE id = %s", (project_id,))
-    if not auth.can_access_project(user, project) or user["role"] == "viewer":
-        raise HTTPException(403, "Forbidden")
+    load_project(project_id, user)
+    require_write(user)
+    evidence = db.query(
+        "SELECT e.sha256,e.path FROM evidence e JOIN assessments a ON a.id=e.assessment_id "
+        "WHERE a.project_id=%s",
+        (project_id,),
+    )
     db.execute("DELETE FROM projects WHERE id = %s", (project_id,))
+    for item in evidence:
+        if not db.one("SELECT 1 FROM evidence WHERE sha256=%s LIMIT 1", (item["sha256"],)):
+            Path(item["path"]).unlink(missing_ok=True)
     auth.log_audit(user["id"], "delete", "project", str(project_id))
     return RedirectResponse("/projects", status_code=303)

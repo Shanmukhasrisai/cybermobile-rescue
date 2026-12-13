@@ -1,103 +1,28 @@
 {% extends "base.html" %}
-{% set sev_color = {'crit':'bg-rose-600','high':'bg-orange-500','med':'bg-amber-500','low':'bg-emerald-500','info':'bg-sky-500'} %}
-{% block body %}
-<div class="mb-2 text-sm text-slate-400">
-  <a href="/projects/{{ project.id }}" class="hover:text-cyan-400">← {{ project.name }}</a>
-</div>
-<div class="flex items-start justify-between mb-6">
-  <div>
-    <h1 class="text-2xl font-semibold">{{ assessment.title }}</h1>
-    <div class="text-xs text-slate-400 mt-1">Created {{ assessment.created_at.strftime('%Y-%m-%d') }}</div>
-  </div>
-  <div class="flex items-center gap-2">
-    {% if user.role != 'viewer' %}
-    <form method="post" action="/assessments/{{ assessment.id }}/status" class="flex items-center gap-2">
-      <select name="status" class="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-sm">
-        {% for s in statuses %}<option value="{{ s }}" {% if s == assessment.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
-      </select>
-      <button class="text-sm bg-slate-800 hover:bg-slate-700 rounded px-3 py-1">Save</button>
-    </form>
-    {% else %}
-    <span class="text-sm uppercase text-slate-400">{{ assessment.status }}</span>
-    {% endif %}
-    <a href="/assessments/{{ assessment.id }}/report" target="_blank"
-       class="text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-3 py-1">Report</a>
-  </div>
-</div>
-
-<section class="mb-8">
-  <h2 class="text-lg font-medium mb-3">Findings</h2>
-  {% if user.role != 'viewer' %}
-  <form method="post" action="/assessments/{{ assessment.id }}/findings"
-    class="rounded-lg border border-slate-800 bg-slate-900/60 p-4 mb-4 grid grid-cols-1 md:grid-cols-6 gap-2">
-    <input name="title" required placeholder="Title" class="md:col-span-2 bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-    <select name="severity" class="bg-slate-950 border border-slate-800 rounded px-2 py-2">
-      {% for s in ['info','low','med','high','crit'] %}<option value="{{ s }}" {% if s=='med' %}selected{% endif %}>{{ s }}</option>{% endfor %}
-    </select>
-    <input name="cvss" placeholder="CVSS 0-10" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-    <input name="cwe" placeholder="CWE" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-    <input name="owasp" placeholder="OWASP" class="bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-    <textarea name="description" rows="2" placeholder="Description"
-      class="md:col-span-6 bg-slate-950 border border-slate-800 rounded px-3 py-2"></textarea>
-    <button class="md:col-span-6 justify-self-end bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4 py-2">Add finding</button>
-  </form>
-  {% endif %}
-
-  <div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
-    {% for f in findings %}
-    <div class="p-4">
-      <div class="flex items-start gap-3">
-        <span class="mt-1 text-xs uppercase text-white rounded px-2 py-0.5 {{ sev_color.get(f.severity,'bg-slate-600') }}">{{ f.severity }}</span>
-        <div class="flex-1">
-          <div class="font-medium">{{ f.title }}</div>
-          <div class="text-xs text-slate-400 mt-0.5">
-            {% if f.cvss %}CVSS {{ f.cvss }} · {% endif %}
-            {% if f.cwe %}{{ f.cwe }} · {% endif %}
-            {% if f.owasp %}{{ f.owasp }} · {% endif %}
-            <span class="uppercase">{{ f.status }}</span>
-          </div>
-          {% if f.description %}<p class="text-sm text-slate-300 mt-2 whitespace-pre-wrap">{{ f.description }}</p>{% endif %}
-        </div>
-        {% if user.role != 'viewer' %}
-        <form method="post" action="/findings/{{ f.id }}/delete"
-          onsubmit="return confirm('Delete finding?')">
-          <button class="text-xs text-rose-400 hover:text-rose-300">delete</button>
-        </form>
-        {% endif %}
-      </div>
-    </div>
-    {% else %}
-    <div class="p-8 text-center text-slate-500">No findings yet.</div>
-    {% endfor %}
-  </div>
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block breadcrumb %}Assessments / {{ assessment.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ project.name }} · {{ project.platform }}</div><h1 class="page-title">{{ assessment.title }}</h1><p class="page-subtitle">{{ assessment.scope or project.scope or 'Authorized mobile application security assessment.' }}</p></div><div class="actions"><a class="button button-primary" href="/assessments/{{ assessment.id }}/report">Generate report</a><a class="button" href="/projects/{{ project.id }}">Project</a></div></div>
+<div class="card" style="margin-bottom:18px"><div class="split"><div class="cluster"><span class="badge badge-{{ assessment.status }}">{{ assessment.status }}</span><span class="text-muted">{{ findings|length }} findings · {{ test_cases|length }} tests · {{ evidence|length }} artifacts</span></div>{% if user.role != 'viewer' %}<form class="inline-form" method="post" action="/assessments/{{ assessment.id }}/status"><select name="status">{% for status in statuses %}<option value="{{ status }}" {{ 'selected' if assessment.status == status }}>{{ status }}</option>{% endfor %}</select><button class="button button-small">Update status</button></form>{% endif %}</div></div>
+<section class="card"><div class="card-head"><div><h2 class="card-title">Findings</h2><p class="card-subtitle">CVSS, OWASP MASVS/MASTG mapping, and remediation status</p></div><a class="button button-small" href="/findings">All findings</a></div>
+{% for finding in findings %}<article class="finding-block"><div class="split"><div><span class="badge badge-{{ finding.severity }}">{{ finding.severity }} {{ finding.cvss or '' }}</span> <span class="badge badge-{{ finding.status }}">{{ finding.status }}</span><h3>{{ finding.title }}</h3></div></div><p>{{ finding.description or 'No description recorded.' }}</p><dl class="metadata"><dt>Asset</dt><dd>{{ finding.asset or 'Application-wide' }}</dd><dt>MASVS / MASTG</dt><dd>{{ finding.masvs_category or finding.owasp or 'Not mapped' }} / {{ finding.mastg_test or 'Not mapped' }}</dd><dt>Remediation</dt><dd>{{ finding.remediation or 'Not recorded' }}</dd></dl>
+{% if user.role != 'viewer' %}<details class="disclosure" style="margin-top:12px"><summary>Edit finding</summary><div class="disclosure-body"><form method="post" action="/findings/{{ finding.id }}/edit"><div class="form-grid-3"><div class="field field-full"><label>Title</label><input name="title" value="{{ finding.title }}" required></div><div class="field field-full"><label>Description</label><textarea name="description">{{ finding.description or '' }}</textarea></div><div class="field"><label>Severity</label><select name="severity">{% for value in ['info','low','med','high','crit'] %}<option value="{{ value }}" {{ 'selected' if finding.severity == value }}>{{ value }}</option>{% endfor %}</select></div><div class="field"><label>CVSS</label><input name="cvss" value="{{ finding.cvss or '' }}" inputmode="decimal"></div><div class="field"><label>Status</label><select name="status">{% for value in ['open','fixed','accepted'] %}<option value="{{ value }}" {{ 'selected' if finding.status == value }}>{{ value }}</option>{% endfor %}</select></div><div class="field"><label>CWE</label><input name="cwe" value="{{ finding.cwe or '' }}"></div><div class="field"><label>MASVS</label><select name="masvs_category"><option value="">Not mapped</option>{% for value in categories %}<option value="{{ value }}" {{ 'selected' if finding.masvs_category == value }}>{{ value }}</option>{% endfor %}</select></div><div class="field"><label>MASTG test</label><input name="mastg_test" value="{{ finding.mastg_test or '' }}"></div><input type="hidden" name="owasp" value="{{ finding.owasp or '' }}"><div class="field field-full"><label>Affected asset</label><input name="asset" value="{{ finding.asset or '' }}"></div><div class="field field-full"><label>Remediation</label><textarea name="remediation">{{ finding.remediation or '' }}</textarea></div></div><div class="form-actions"><button class="button button-primary">Save finding</button></div></form><form method="post" action="/findings/{{ finding.id }}/delete" onsubmit="return confirm('Delete this finding?')"><button class="button button-danger button-small">Delete finding</button></form></div></details>{% endif %}
+</article>{% else %}<div class="empty">No findings recorded.</div>{% endfor %}
 </section>
-
-<section>
-  <h2 class="text-lg font-medium mb-3">Evidence</h2>
-  {% if user.role != 'viewer' %}
-  <form method="post" action="/assessments/{{ assessment.id }}/evidence"
-    enctype="multipart/form-data"
-    class="rounded-lg border border-slate-800 bg-slate-900/60 p-4 mb-4 flex flex-wrap gap-3 items-center">
-    <input type="file" name="file" required class="text-sm"/>
-    <button class="ml-auto bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4 py-2">Upload</button>
-  </form>
-  {% endif %}
-  <div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
-    {% for e in evidence %}
-    <div class="px-4 py-3 flex items-center gap-3 text-sm">
-      <a href="/evidence/{{ e.id }}/download" class="flex-1 hover:text-cyan-400">{{ e.filename }}</a>
-      <span class="text-slate-500 text-xs">{{ e.mime }}</span>
-      <span class="text-slate-500 text-xs">{{ (e.size_bytes / 1024) | round(1) }} KB</span>
-      <span class="text-slate-500 font-mono text-xs">{{ e.sha256[:12] }}…</span>
-      {% if user.role != 'viewer' %}
-      <form method="post" action="/evidence/{{ e.id }}/delete" onsubmit="return confirm('Delete?')">
-        <button class="text-rose-400 hover:text-rose-300 text-xs">delete</button>
-      </form>
-      {% endif %}
-    </div>
-    {% else %}
-    <div class="p-8 text-center text-slate-500">No evidence yet.</div>
-    {% endfor %}
-  </div>
-</section>
+{% if user.role != 'viewer' %}<details class="disclosure" style="margin-top:16px"><summary>Add finding</summary><div class="disclosure-body"><form method="post" action="/assessments/{{ assessment.id }}/findings"><div class="form-grid-3"><div class="field field-full"><label>Title</label><input name="title" required></div><div class="field field-full"><label>Description / reproduction</label><textarea name="description"></textarea></div><div class="field"><label>Severity</label><select name="severity"><option value="info">Info</option><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option><option value="crit">Critical</option></select></div><div class="field"><label>CVSS 0.0–10.0</label><input name="cvss" inputmode="decimal"></div><div class="field"><label>CWE</label><input name="cwe" placeholder="CWE-319"></div><div class="field"><label>OWASP MASVS</label><select name="masvs_category"><option value="">Not mapped</option>{% for value in categories %}<option>{{ value }}</option>{% endfor %}</select></div><div class="field"><label>OWASP MASTG test</label><input name="mastg_test" placeholder="MASTG-TEST-0001"></div><div class="field"><label>Affected asset</label><input name="asset"></div><div class="field field-full"><label>Remediation</label><textarea name="remediation"></textarea></div></div><div class="form-actions"><button class="button button-primary">Add finding</button></div></form></div></details>{% endif %}
+<div class="grid-2" style="margin-top:18px">
+<section class="card"><div class="card-head"><h2 class="card-title">Test Cases</h2><a class="button button-small" href="/test-cases">Open module</a></div>{% if test_cases %}<table><thead><tr><th>Test</th><th>MASVS</th><th>Status</th></tr></thead><tbody>{% for case in test_cases %}<tr><td><a class="cell-title" href="/test-cases/{{ case.id }}">{{ case.title }}</a></td><td>{{ case.masvs_category }}</td><td><span class="badge badge-{{ case.status }}">{{ case.status }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No test cases mapped.</div>{% endif %}</section>
+<section class="card"><div class="card-head"><h2 class="card-title">Evidence Vault</h2><a class="button button-small" href="/evidence">Open vault</a></div>{% if evidence %}<table><tbody>{% for item in evidence %}<tr><td><a class="cell-title" href="/evidence?selected={{ item.id }}">{{ item.filename }}</a><div class="cell-muted mono">{{ item.sha256[:16] }}…</div></td><td><div class="tag-list">{% for tag in item.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No evidence uploaded.</div>{% endif %}</section>
+</div>
+<div class="grid-2">
+<section class="card"><div class="card-head"><h2 class="card-title">Dynamic Testing</h2><a class="button button-small" href="/dynamic">Open workspace</a></div>{% for run in runs %}<div class="split" style="padding:9px 0"><a href="/dynamic/{{ run.id }}">{{ run.title }}</a><span class="badge badge-{{ run.status }}">{{ run.status }}</span></div>{% else %}<div class="empty">No dynamic runs.</div>{% endfor %}</section>
+<section class="card"><div class="card-head"><h2 class="card-title">Static Analysis</h2><span class="cluster"><a class="button button-small" href="/analysis/apk">APK</a><a class="button button-small" href="/analysis/ipa">IPA</a></span></div>{% for analysis in analyses %}<div class="split" style="padding:9px 0"><a href="/analysis/item/{{ analysis.id }}">{{ analysis.original_filename }}</a><span class="badge">{{ analysis.platform|upper }}</span></div>{% else %}<div class="empty">No binary analyses.</div>{% endfor %}</section>
+</div>
+{% if user.role != 'viewer' %}
+<details class="disclosure"><summary>Add MASVS test case</summary><div class="disclosure-body"><form method="post" action="/assessments/{{ assessment.id }}/test-cases"><div class="form-grid"><div class="field"><label>Title</label><input name="title" required></div><div class="field"><label>MASVS category</label><select name="masvs_category">{% for value in categories %}<option>{{ value }}</option>{% endfor %}</select></div><div class="field"><label>MASTG reference</label><input name="mastg_test"></div><div class="field"><label>Expected result</label><input name="expected_result"></div><div class="field field-full"><label>Description</label><textarea name="description"></textarea></div><div class="field field-full"><label>Test steps</label><textarea name="steps"></textarea></div></div><div class="form-actions"><button class="button button-primary">Create test case</button></div></form></div></details>
+<details class="disclosure"><summary>Upload evidence</summary><div class="disclosure-body"><form method="post" action="/assessments/{{ assessment.id }}/evidence" enctype="multipart/form-data"><div class="form-grid"><div class="field"><label>Artifact</label><input type="file" name="file" required></div><div class="field"><label>Linked finding</label><select name="finding_id"><option value="">Assessment evidence</option>{% for finding in findings %}<option value="{{ finding.id }}">{{ finding.title }}</option>{% endfor %}</select></div><div class="field"><label>Tags</label><input name="tags" placeholder="network, screenshot, verified"></div><div class="field"><label>Custody notes</label><input name="notes"></div></div><div class="form-actions"><button class="button button-primary">Hash and upload</button></div></form></div></details>
+<details class="disclosure"><summary>Start dynamic testing run</summary><div class="disclosure-body"><form method="post" action="/dynamic/create"><input type="hidden" name="assessment_id" value="{{ assessment.id }}"><div class="form-grid-3"><div class="field"><label>Run title</label><input name="title" required></div><div class="field"><label>Device</label><input name="device_name"></div><div class="field"><label>Platform</label><select name="platform"><option>Android</option><option>iOS</option></select></div><div class="field field-full"><label>Package / bundle</label><input name="package_name" value="{{ project.package_name or '' }}"></div></div><div class="form-actions"><button class="button button-primary">Create run and checklist</button></div></form></div></details>
+<details class="disclosure"><summary>Report scope and executive summary</summary><div class="disclosure-body"><form method="post" action="/assessments/{{ assessment.id }}/details"><div class="form-grid"><div class="field"><label>Started</label><input type="date" name="started_at" value="{{ assessment.started_at or '' }}"></div><div class="field"><label>Completed</label><input type="date" name="completed_at" value="{{ assessment.completed_at or '' }}"></div><div class="field field-full"><label>Scope</label><textarea name="scope">{{ assessment.scope or project.scope or '' }}</textarea></div><div class="field field-full"><label>Executive summary</label><textarea name="executive_summary">{{ assessment.executive_summary or '' }}</textarea></div></div><div class="form-actions"><button class="button button-primary">Save report details</button></div></form></div></details>
+<form method="post" action="/assessments/{{ assessment.id }}/delete" onsubmit="return confirm('Delete this assessment and all linked records?')"><button class="button button-danger">Delete assessment</button></form>
+{% endif %}
 {% endblock %}

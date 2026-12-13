@@ -1,40 +1,21 @@
 {% extends "base.html" %}
-{% block body %}
-<div class="mb-2 text-sm text-slate-400"><a href="/projects" class="hover:text-cyan-400">← Projects</a></div>
-<div class="flex items-start justify-between mb-6">
-  <div>
-    <h1 class="text-2xl font-semibold">{{ project.name }}</h1>
-    <div class="text-slate-400 text-sm">{{ project.client or '—' }}</div>
-    {% if project.description %}<p class="mt-2 text-slate-300 max-w-2xl">{{ project.description }}</p>{% endif %}
-  </div>
-  {% if user.role != 'viewer' %}
-  <form method="post" action="/projects/{{ project.id }}/delete"
-    onsubmit="return confirm('Delete this project and all its assessments?')">
-    <button class="text-sm text-rose-400 hover:text-rose-300">Delete project</button>
-  </form>
-  {% endif %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block breadcrumb %}Projects / {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ project.platform }} security project</div><h1 class="page-title">{{ project.name }}</h1><p class="page-subtitle">{{ project.description or 'Mobile application security assessment project.' }}</p></div><div class="actions"><a class="button" href="/projects">Back to projects</a></div></div>
+<div class="grid-main-side">
+<section class="card"><div class="card-head"><div><h2 class="card-title">Assessments</h2><p class="card-subtitle">Test execution and reporting cycles</p></div><span class="badge">{{ assessments|length }}</span></div>
+{% if assessments %}<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Status</th><th>Findings</th><th>Tests</th><th>Created</th></tr></thead><tbody>{% for assessment in assessments %}<tr><td><a class="cell-title" href="/assessments/{{ assessment.id }}">{{ assessment.title }}</a></td><td><span class="badge badge-{{ assessment.status }}">{{ assessment.status }}</span></td><td>{{ assessment.finding_count }}</td><td>{{ assessment.test_count }}</td><td class="time">{{ assessment.created_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No assessments created for this project.</div>{% endif %}
+</section>
+<aside class="card"><h2 class="card-title">Application identity</h2><dl class="metadata"><dt>Package</dt><dd class="mono">{{ project.package_name or 'Not set' }}</dd><dt>Version</dt><dd>{{ project.version or 'Not set' }}</dd><dt>Client</dt><dd>{{ project.client or 'Internal' }}</dd><dt>Scope</dt><dd>{{ project.scope or 'Not documented' }}</dd><dt>SDKs</dt><dd><div class="tag-list">{% for sdk in project.sdks %}<span class="tag">{{ sdk }}</span>{% else %}None{% endfor %}</div></dd></dl></aside>
 </div>
-
 {% if user.role != 'viewer' %}
-<form method="post" action="/projects/{{ project.id }}/assessments"
-  class="flex gap-2 mb-6">
-  <input name="title" required placeholder="New assessment title"
-    class="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2"/>
-  <button class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded px-4">Add</button>
-</form>
+<details class="disclosure"><summary>New assessment</summary><div class="disclosure-body"><form method="post" action="/projects/{{ project.id }}/assessments"><div class="form-grid"><div class="field"><label>Assessment title</label><input name="title" required></div><div class="field"><label>Scope</label><input name="scope"></div></div><div class="form-actions"><button class="button button-primary">Create assessment</button></div></form></div></details>
+<details class="disclosure"><summary>Edit project and SDK inventory</summary><div class="disclosure-body"><form method="post" action="/projects/{{ project.id }}/edit"><div class="form-grid-3">
+<div class="field"><label>Project name</label><input name="name" value="{{ project.name }}" required></div><div class="field"><label>Client</label><input name="client" value="{{ project.client or '' }}"></div><div class="field"><label>Platform</label><select name="platform">{% for value in ['Android','iOS','Both'] %}<option {{ 'selected' if project.platform == value }}>{{ value }}</option>{% endfor %}</select></div>
+<div class="field"><label>Package / bundle ID</label><input name="package_name" value="{{ project.package_name or '' }}"></div><div class="field"><label>Version</label><input name="version" value="{{ project.version or '' }}"></div><div class="field"><label>SDKs (comma separated)</label><input name="sdks" value="{{ project.sdks|join(', ') }}"></div>
+<div class="field field-full"><label>Description</label><textarea name="description">{{ project.description or '' }}</textarea></div><div class="field field-full"><label>Authorized scope</label><textarea name="scope">{{ project.scope or '' }}</textarea></div>
+</div><div class="form-actions"><button class="button button-primary">Save project</button></div></form></div></details>
+<form method="post" action="/projects/{{ project.id }}/delete" onsubmit="return confirm('Delete this project and all assessment records?')"><button class="button button-danger">Delete project</button></form>
 {% endif %}
-
-<div class="rounded-lg border border-slate-800 divide-y divide-slate-800">
-  {% for a in assessments %}
-  <a href="/assessments/{{ a.id }}" class="flex items-center gap-4 px-4 py-3 hover:bg-slate-900">
-    <div class="flex-1">
-      <div class="font-medium">{{ a.title }}</div>
-      <div class="text-xs text-slate-400">Status: <span class="uppercase">{{ a.status }}</span></div>
-    </div>
-    <div class="text-xs text-slate-500">{{ a.created_at.strftime('%Y-%m-%d') }}</div>
-  </a>
-  {% else %}
-  <div class="p-8 text-center text-slate-500">No assessments yet.</div>
-  {% endfor %}
-</div>
 {% endblock %}

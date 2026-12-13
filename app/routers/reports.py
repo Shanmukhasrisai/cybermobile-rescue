@@ -1,42 +1,83 @@
 from __future__ import annotations
 
-from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 
 from .. import auth, db
+from .common import MASVS_CATEGORIES, load_assessment, templates
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(Path(__file__).parent.parent.parent / "templates"))
-
 SEVERITY_ORDER = {"crit": 1, "high": 2, "med": 3, "low": 4, "info": 5}
 
 
-@router.get("/assessments/{assessment_id}/report", response_class=HTMLResponse)
-def report(request: Request, assessment_id: UUID) -> HTMLResponse:
+def _report(request: Request, assessment_id: UUID, audit_export: bool = False) -> HTMLResponse:
     user = auth.require_user(request)
-    a = db.one("SELECT * FROM assessments WHERE id = %s", (assessment_id,))
-    if not a:
-        raise HTTPException(404, "Not found")
-    p = db.one("SELECT * FROM projects WHERE id = %s", (a["project_id"],))
-    if not auth.can_access_project(user, p):
-        raise HTTPException(404, "Not found")
-    findings = db.query("SELECT * FROM findings WHERE assessment_id = %s", (assessment_id,))
-    findings.sort(key=lambda f: SEVERITY_ORDER.get(f["severity"], 9))
-    counts = {s: 0 for s in SEVERITY_ORDER}
-    for f in findings:
-        counts[f["severity"]] = counts.get(f["severity"], 0) + 1
+    assessment, project = load_assessment(assessment_id, user)
+    findings = db.query("SELECT * FROM findings WHERE assessment_id=%s", (assessment_id,))
+    findings.sort(key=lambda finding: SEVERITY_ORDER.get(finding["severity"], 9))
+    counts = {severity: 0 for severity in SEVERITY_ORDER}
+    for finding in findings:
+        counts[finding["severity"]] += 1
+    test_cases = db.query("SELECT * FROM test_cases WHERE assessment_id=%s", (assessment_id,))
+    coverage = []
+    for category in MASVS_CATEGORIES:
+        category_tests = [case for case in test_cases if case["masvs_category"] == category]
+        executed = [
+            case for case in category_tests if case["status"] in ("passed", "failed", "blocked")
+        ]
+        coverage.append(
+            {
+                "category": category,
+                "total": len(category_tests),
+                "executed": len(executed),
+                "percent": round(100 * len(executed) / len(category_tests))
+                if category_tests
+                else 0,
+            }
+        )
+    summary = assessment["executive_summary"]
+    if not summary:
+        summary = (
+            f"CMPT assessed {project['name']} across {len(test_cases)} mapped test cases. "
+            f"The assessment recorded {len(findings)} findings: {counts['crit']} critical and "
+            f"{counts['high']} high severity. Remediation should prioritize exploitable critical and high findings."
+        )
+    scope = (
+        assessment["scope"]
+        or project["scope"]
+        or project["description"]
+        or "Authorized mobile application security assessment."
+    )
+    if audit_export:
+        auth.log_audit(user["id"], "export", "report", str(assessment_id))
     return templates.TemplateResponse(
         "report.html",
         {
             "request": request,
             "user": user,
-            "assessment": a,
-            "project": p,
+            "assessment": assessment,
+            "project": project,
             "findings": findings,
             "counts": counts,
+            "coverage": coverage,
+            "summary": summary,
+            "scope": scope,
+            "test_cases": test_cases,
         },
     )
+
+
+@router.get("/assessments/{assessment_id}/report", response_class=HTMLResponse)
+def report(request: Request, assessment_id: UUID) -> HTMLResponse:
+    return _report(request, assessment_id)
+
+
+@router.get("/assessments/{assessment_id}/report.html", response_class=HTMLResponse)
+def export_report(request: Request, assessment_id: UUID) -> HTMLResponse:
+    response = _report(request, assessment_id, audit_export=True)
+    response.headers["Content-Disposition"] = (
+        f'attachment; filename="cmpt-report-{assessment_id}.html"'
+    )
+    return response
